@@ -6,6 +6,7 @@ public class ApplicationManager {
     static ApplicationManager manager = new ApplicationManager();
     private ApplicationManager(){
 
+        //test Commit
     }
     public static ApplicationManager getInstance(){
         return manager;
