@@ -1,18 +1,24 @@
 package com.e.profilenyooop;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+
+import com.google.android.material.snackbar.Snackbar;
 
 public class EditInfo extends AppCompatActivity {
 
     EditText firstNameInput,lastNameInput,middleNameInput;
     EditText numberInput,emailInput;
     Button saveInfoBtn;
+    ConstraintLayout constraint;
 
     boolean firstBool = false,middleBool=false, lastBool =false;
     boolean numberBool = false, emailBool = false;
@@ -28,6 +34,7 @@ public class EditInfo extends AppCompatActivity {
         numberInput = findViewById(R.id.numberInput);
         emailInput = findViewById(R.id.emailInput);
         saveInfoBtn = (Button) findViewById(R.id.buttonSaveInfo);
+        constraint = findViewById(R.id.editInfoConstraint);
         final ApplicationManager manager = ApplicationManager.getInstance();
 
         if(manager.registered){
@@ -42,7 +49,8 @@ public class EditInfo extends AppCompatActivity {
             @Override
             public void onClick(View view){
                 if(!CheckEmptyInformation()){
-
+                    String errorText = "You must input all the required information.";
+                    ShowSnackBar(errorText);
                 }
                 else {
                     //Set the data to the Application Manager
@@ -63,24 +71,40 @@ public class EditInfo extends AppCompatActivity {
         });
     }
     void CheckNames(){
-        if(firstNameInput.getText()!=null) firstBool =true;
-        if(middleNameInput.getText()!=null) middleBool =true;
-        if(lastNameInput.getText()!=null) lastBool =true;
+        Log.d("Click","names");
+        if(!TextUtils.isEmpty(firstNameInput.getText())){
+            firstBool =true;
+
+        }
+        if(!TextUtils.isEmpty(middleNameInput.getText())) {
+            middleBool =true;
+
+        }
+        if(!TextUtils.isEmpty(lastNameInput.getText())) {
+            lastBool =true;
+
+        }
     }
     void CheckContacts(){
-        if(emailInput.getText()!=null) emailBool =true;
-        if(numberInput.getText()!=null) numberBool =true;
+
+        if(!TextUtils.isEmpty(emailInput.getText().toString())) emailBool =true;
+        if(!TextUtils.isEmpty(numberInput.getText().toString())) numberBool =true;
     }
     boolean CheckEmptyInformation(){
         CheckNames();
         CheckContacts();
-        if(!firstBool||!middleBool||!lastBool||!emailBool||!numberBool)
+        //Log.d("Click", String.valueOf(firstBool)+String.valueOf(middleBool)+String.valueOf(lastBool));
+        if(!firstBool||!middleBool||!lastBool||!emailBool||!numberBool){
             return false;
-        else return true;
+        }
+        else {
+            return true;
+        }
 
         //if false there are empty input, true there are no empty input
     }
     void ShowSnackBar(String text){
-        // Snackbar snackbar = Snackbar.make()
+        Snackbar snackbar = Snackbar.make(constraint,text,Snackbar.LENGTH_LONG);
+        snackbar.show();
     }
 }
