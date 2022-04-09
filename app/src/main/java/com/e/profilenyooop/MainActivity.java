@@ -18,7 +18,8 @@ public class MainActivity extends AppCompatActivity {
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                if(ApplicationManager.getInstance().registered) {
+                LoadLogInScreen();
+                /*if(ApplicationManager.getInstance().registered) {
                     Intent intent = new Intent(MainActivity.this, MainScreen.class);
                     startActivity(intent);
                 }
@@ -26,9 +27,14 @@ public class MainActivity extends AppCompatActivity {
                     Intent intent = new Intent(MainActivity.this,EditInfo.class);
                     startActivity(intent);
                 }
-                MainActivity.this.finish();
+                MainActivity.this.finish();*/
             }
         },3000);
 
+    }
+    void LoadLogInScreen(){
+        Intent intent = new Intent(MainActivity.this,LogIn.class);
+        startActivity(intent);
+        MainActivity.this.finish();
     }
 }

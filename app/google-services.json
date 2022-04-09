@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "564834146041",
+    "project_id": "profilenyo",
+    "storage_bucket": "profilenyo.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:564834146041:android:2f31c2c049217bcc8d3428",
+        "android_client_info": {
+          "package_name": "com.e.profilenyooop"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "564834146041-b6g5olksq44rsjncoh9lmgilt3ibhnfj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSkl-q1ROHI8GMzaDhQq6Wze3Q4eK3tPM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "564834146041-b6g5olksq44rsjncoh9lmgilt3ibhnfj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
