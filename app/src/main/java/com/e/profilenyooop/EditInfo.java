@@ -74,21 +74,21 @@ public class EditInfo extends AppCompatActivity {
         Log.d("Click","names");
         if(!TextUtils.isEmpty(firstNameInput.getText())){
             firstBool =true;
-
         }
+        else firstBool = false;
         if(!TextUtils.isEmpty(middleNameInput.getText())) {
             middleBool =true;
-
-        }
+        }else middleBool = false;
         if(!TextUtils.isEmpty(lastNameInput.getText())) {
             lastBool =true;
-
-        }
+        }else lastBool=false;
     }
     void CheckContacts(){
 
         if(!TextUtils.isEmpty(emailInput.getText().toString())) emailBool =true;
+        else emailBool=false;
         if(!TextUtils.isEmpty(numberInput.getText().toString())) numberBool =true;
+        else numberBool = false;
     }
     boolean CheckEmptyInformation(){
         CheckNames();
