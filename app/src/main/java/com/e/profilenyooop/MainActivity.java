@@ -6,34 +6,40 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 public class MainActivity extends AppCompatActivity {
 
+    FirebaseAuth mAuth;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         getSupportActionBar().hide();
 
+        mAuth = FirebaseAuth.getInstance();
+
         Handler handler = new Handler();
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                LoadLogInScreen();
-                /*if(ApplicationManager.getInstance().registered) {
-                    Intent intent = new Intent(MainActivity.this, MainScreen.class);
-                    startActivity(intent);
+                FirebaseUser user = mAuth.getCurrentUser();
+                if(user==null){
+                    LoadLogInScreen();
                 }
-                else{
-                    Intent intent = new Intent(MainActivity.this,EditInfo.class);
-                    startActivity(intent);
-                }
-                MainActivity.this.finish();*/
+                else LoadMainProfile();
             }
         },3000);
 
     }
     void LoadLogInScreen(){
         Intent intent = new Intent(MainActivity.this,LogIn.class);
+        startActivity(intent);
+        MainActivity.this.finish();
+    }
+    void LoadMainProfile(){
+        Intent intent = new Intent(MainActivity.this,MainScreen.class);
         startActivity(intent);
         MainActivity.this.finish();
     }

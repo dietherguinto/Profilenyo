@@ -1,5 +1,6 @@
 package com.e.profilenyooop;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
@@ -9,10 +10,17 @@ import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Toast;
 
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseAuth;
 
 public class LogIn extends AppCompatActivity {
+
+    FirebaseAuth mAuth;
 
     EditText emailInput,passwordInput;
     Button logInBtn,signUpBtn;
@@ -23,6 +31,8 @@ public class LogIn extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_log_in);
+
+        mAuth = FirebaseAuth.getInstance();
 
         emailInput = findViewById(R.id.emailInput);
         passwordInput = findViewById(R.id.passwordInput);
@@ -45,9 +55,7 @@ public class LogIn extends AppCompatActivity {
     }
     void LogInButton(View view){
         if(CheckInput(view)) {
-            Intent intent = new Intent(LogIn.this, MainScreen.class);
-            startActivity(intent);
-            LogIn.this.finish();
+            LogInUser();
         }
     }
     boolean CheckInput(View view){
@@ -69,6 +77,24 @@ public class LogIn extends AppCompatActivity {
             ShowSnackbar(text,view);
             return false;
         }
+    }
+    void LogInUser(){
+        String email = emailInput.getText().toString();
+        String password = passwordInput.getText().toString();
+
+        mAuth.signInWithEmailAndPassword(email, password).addOnCompleteListener(new OnCompleteListener<AuthResult>() {
+            @Override
+            public void onComplete(@NonNull Task<AuthResult> task) {
+                if(task.isSuccessful()){
+                    Intent intent = new Intent(LogIn.this,MainScreen.class);
+                    startActivity(intent);
+                    LogIn.this.finish();
+                }
+                else{
+                    Toast.makeText(LogIn.this,"Log-In Error",Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
     }
 
     void SignUpButton(){

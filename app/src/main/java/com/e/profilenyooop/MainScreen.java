@@ -10,12 +10,19 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
 public class MainScreen extends AppCompatActivity {
+
+    FirebaseAuth mAuth;
+    FirebaseUser user;
+    DatabaseReference databaseReference;
 
     TextView fullName,number,email;
     Button editInfoBtn;
-
-
 
     public static Activity mainScreen;
     @Override
@@ -24,6 +31,10 @@ public class MainScreen extends AppCompatActivity {
         setContentView(R.layout.activity_main_screen);
         //Assign
         ApplicationManager manager = ApplicationManager.getInstance();
+        mAuth = FirebaseAuth.getInstance();
+        user = mAuth.getCurrentUser();
+        databaseReference = FirebaseDatabase.getInstance().getReference("Users").child(user.getUid());
+
         fullName = findViewById(R.id.fullName);
         number = findViewById(R.id.number);
         email = findViewById(R.id.email);
