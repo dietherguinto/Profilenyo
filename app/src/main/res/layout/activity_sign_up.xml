@@ -60,18 +60,18 @@
         android:inputType="textPersonName"
         android:text=""
         android:textSize="20dp"
-        app:layout_constraintBottom_toTopOf="@+id/ageInput"
+        app:layout_constraintBottom_toTopOf="@+id/numberInput"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.337"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/middleNameInput" />
 
     <EditText
-        android:id="@+id/ageInput"
+        android:id="@+id/numberInput"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:ems="10"
-        android:hint="Age"
+        android:hint="Number"
         android:inputType="textPersonName"
         android:text=""
         android:textSize="20dp"
@@ -96,7 +96,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.337"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/ageInput" />
+        app:layout_constraintTop_toBottomOf="@+id/numberInput" />
 
     <EditText
         android:id="@+id/passwordInput"

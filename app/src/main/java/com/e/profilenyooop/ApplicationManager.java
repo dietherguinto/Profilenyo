@@ -1,11 +1,26 @@
 package com.e.profilenyooop;
 
+import android.app.Activity;
 import android.app.Application;
+import android.content.Context;
+import android.content.Intent;
+import android.provider.ContactsContract;
+import android.util.Log;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 
 public class ApplicationManager {
     static ApplicationManager manager = new ApplicationManager();
     private ApplicationManager(){
-
         //test Commit
     }
     public static ApplicationManager getInstance(){
@@ -14,7 +29,48 @@ public class ApplicationManager {
     public boolean registered = false;
     public String firstName, middleName,lastName;
     public String number, email;
+    private FirebaseAuth mAuth;
+    private DatabaseReference databaseReference;
+    private FirebaseUser firebaseUser;
 
+    public void SetNetworkInfo(){
+        mAuth = FirebaseAuth.getInstance();
+        databaseReference = FirebaseDatabase.getInstance().getReference("Users");
+        firebaseUser = mAuth.getCurrentUser();
+    }
+    public void UpdateInformation(Context context, FirebaseRetrieveFinish finish){
+
+        databaseReference.child(firebaseUser.getUid()).get().addOnCompleteListener(new OnCompleteListener<DataSnapshot>() {
+            @Override
+            public void onComplete(@NonNull Task<DataSnapshot> task) {
+                if(task.isSuccessful()){
+                    if(task.getResult().exists()){
+                        DataSnapshot dataSnapshot = task.getResult();
+                        firstName = String.valueOf(dataSnapshot.child("firstName").getValue());
+                        middleName = String.valueOf(dataSnapshot.child("middleName").getValue());
+                        lastName = String.valueOf(dataSnapshot.child("lastName").getValue());
+                        email = String.valueOf(dataSnapshot.child("email").getValue());
+                        number = String.valueOf(dataSnapshot.child("number").getValue());
+                        finish.OnCallBack();
+                    }
+                    else{
+                        Toast.makeText(context, "User doesn't exist!", Toast.LENGTH_SHORT).show();
+                        Log.d("Test","Failed");
+                    }
+                }
+                else {
+                    Toast.makeText(context,"Something went wrong!",Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+    public interface FirebaseRetrieveFinish{
+        void OnCallBack();
+    }
+    public void PrintInfo(String debugName){
+        Log.d(debugName,String.valueOf(firstName)+" "+ String.valueOf(middleName)+" "
+        +String.valueOf(lastName)+" "+String.valueOf(number)+" "+String.valueOf(email)+" ");
+    }
     public void FullNameSetter(String first,String middle, String last){
         firstName=first;
         middleName=middle;
@@ -26,5 +82,18 @@ public class ApplicationManager {
     }
     public String FullNameFormat(){
         return firstName+" " + middleName.charAt(0)+ ". " + lastName;
+    }
+
+    public FirebaseAuth getFirebaseAuth(){return this.mAuth;}
+
+    public void ClearInformation(){
+        firstName = null;
+        middleName = null;
+        lastName = null;
+        email= null;
+        number= null;
+        mAuth = null;
+        firebaseUser = null;
+        databaseReference = null;
     }
 }

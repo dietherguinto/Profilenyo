@@ -9,6 +9,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -22,7 +23,7 @@ public class MainScreen extends AppCompatActivity {
     DatabaseReference databaseReference;
 
     TextView fullName,number,email;
-    Button editInfoBtn;
+    Button editInfoBtn, signOutBtn;
 
     public static Activity mainScreen;
     @Override
@@ -31,6 +32,24 @@ public class MainScreen extends AppCompatActivity {
         setContentView(R.layout.activity_main_screen);
         //Assign
         ApplicationManager manager = ApplicationManager.getInstance();
+        manager.SetNetworkInfo();
+        manager.UpdateInformation(MainScreen.this, new ApplicationManager.FirebaseRetrieveFinish() {
+            @Override
+            public void OnCallBack() {
+                manager.PrintInfo("Test Info");
+                if(user!=null && manager.getFirebaseAuth()!=null) {
+                    fullName.setText(manager.FullNameFormat());
+                    number.setText(manager.number);
+                    email.setText(manager.email);
+                    Log.d("Click",email.getText().toString());
+                }
+                else{
+                    Log.d("Click","Failed to Load text");
+                    Toast.makeText(MainScreen.this, "Something went wrong!", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
         mAuth = FirebaseAuth.getInstance();
         user = mAuth.getCurrentUser();
         databaseReference = FirebaseDatabase.getInstance().getReference("Users").child(user.getUid());
@@ -40,6 +59,8 @@ public class MainScreen extends AppCompatActivity {
         email = findViewById(R.id.email);
         mainScreen = this;
         editInfoBtn = (Button) findViewById(R.id.editInfoBtn);
+        signOutBtn = findViewById(R.id.signOutButton);
+
         editInfoBtn.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View view){
@@ -47,11 +68,25 @@ public class MainScreen extends AppCompatActivity {
                 startActivity(intent);
             }
         });
-        if(manager.registered) {
-            fullName.setText(manager.FullNameFormat());
+        signOutBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                mAuth.signOut();
+                manager.ClearInformation();
+                Intent intent = new Intent(MainScreen.this,LogIn.class);
+                startActivity(intent);
+                MainScreen.this.finish();
+            }
+        });
+        /*if(user!=null && manager.getFirebaseAuth()!=null) {
+            fullName.setText(manager.firstName);
             number.setText(manager.number);
             email.setText(manager.email);
             Log.d("Click",email.getText().toString());
         }
+        else{
+            Log.d("Click","Failed to Load text");
+            Toast.makeText(MainScreen.this, "Something went wrong!", Toast.LENGTH_SHORT).show();
+        }*/
     }
 }

@@ -32,12 +32,12 @@ public class SignUp extends AppCompatActivity {
     DatabaseReference databaseReference;
 
     EditText firstNameInput,middleNameInput,lastNameInput;
-    EditText ageInput,emailInput,passwordInput;
+    EditText numberInput,emailInput,passwordInput;
 
     Button signUpBtn,logInBtn;
 
     boolean firstNameEmpty=false,middleNameEmpty=false,lastNameEmpty=false;
-    boolean ageEmpty=false,emailEmpty=false,passwordEmpty=false;
+    boolean numberEmpty=false,emailEmpty=false,passwordEmpty=false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,12 +46,12 @@ public class SignUp extends AppCompatActivity {
 
         mAuth = FirebaseAuth.getInstance();
         firebaseDatabase = FirebaseDatabase.getInstance();
-        databaseReference = firebaseDatabase.getReference();
+        databaseReference = firebaseDatabase.getReference("Users");
 
         firstNameInput = findViewById(R.id.firstNameInput);
         middleNameInput = findViewById(R.id.middleNameInput);
         lastNameInput = findViewById(R.id.lastNameInput);
-        ageInput = findViewById(R.id.ageInput);
+        numberInput = findViewById(R.id.numberInput);
         emailInput = findViewById(R.id.emailInput);
         passwordInput = findViewById(R.id.passwordInput);
 
@@ -86,7 +86,7 @@ public class SignUp extends AppCompatActivity {
         String firstName = firstNameInput.getText().toString();
         String middleName = middleNameInput.getText().toString();
         String lastName = lastNameInput.getText().toString();
-        String age = ageInput.getText().toString();
+        String number = numberInput.getText().toString();
         String email = emailInput.getText().toString();
         String password = passwordInput.getText().toString();
 
@@ -102,9 +102,10 @@ public class SignUp extends AppCompatActivity {
                     hashMap.put("firstName",firstName);
                     hashMap.put("middleName",middleName);
                     hashMap.put("lastName",lastName);
-                    hashMap.put("age",age);
+                    hashMap.put("number",number);
                     hashMap.put("email",email);
-                    databaseReference.child("Users").child(userId).setValue(hashMap).addOnCompleteListener(new OnCompleteListener<Void>() {
+                    databaseReference.child(userId).setValue(hashMap).
+                            addOnCompleteListener(new OnCompleteListener<Void>() {
                         @Override
                         public void onComplete(@NonNull Task<Void> task) {
                             if(task.isSuccessful()){
@@ -130,7 +131,7 @@ public class SignUp extends AppCompatActivity {
         PrintBool();
 
         if(firstNameEmpty||middleNameEmpty||lastNameEmpty||
-        ageEmpty||emailEmpty||passwordEmpty){
+        numberEmpty||emailEmpty||passwordEmpty){
             String text = "Please input all the Required Information";
             ShowSnackbar(text,view);
             return false;
@@ -151,8 +152,8 @@ public class SignUp extends AppCompatActivity {
         else middleNameEmpty=false;
         if(TextUtils.isEmpty(lastNameInput.getText())) lastNameEmpty=true;
         else lastNameEmpty=false;
-        if(TextUtils.isEmpty(ageInput.getText())) ageEmpty=true;
-        else ageEmpty=false;
+        if(TextUtils.isEmpty(numberInput.getText())) numberEmpty=true;
+        else numberEmpty=false;
         if(TextUtils.isEmpty(emailInput.getText())) emailEmpty=true;
         else emailEmpty=false;
         if(TextUtils.isEmpty(passwordInput.getText())) passwordEmpty=true;
