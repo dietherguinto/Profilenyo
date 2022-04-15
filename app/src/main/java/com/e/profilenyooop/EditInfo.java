@@ -10,23 +10,40 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 
 public class EditInfo extends AppCompatActivity {
 
+    FirebaseAuth mAuth;
+    FirebaseUser user;
+    DatabaseReference databaseReference;
+
+    ApplicationManager manager;
+
     EditText firstNameInput,lastNameInput,middleNameInput;
-    EditText numberInput,emailInput;
+    EditText numberInput;
+    TextView emailInput;
     Button saveInfoBtn;
     ConstraintLayout constraint;
 
     boolean firstBool = false,middleBool=false, lastBool =false;
-    boolean numberBool = false, emailBool = false;
+    boolean numberBool = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_edit_info);
+
+        mAuth = FirebaseAuth.getInstance();
+        user = mAuth.getCurrentUser();
+        databaseReference = FirebaseDatabase.getInstance().getReference("Users");
 
         firstNameInput = findViewById(R.id.firstNameInput);
         lastNameInput = findViewById(R.id.lastNameInput);
@@ -35,9 +52,9 @@ public class EditInfo extends AppCompatActivity {
         emailInput = findViewById(R.id.emailInput);
         saveInfoBtn = (Button) findViewById(R.id.buttonSaveInfo);
         constraint = findViewById(R.id.editInfoConstraint);
-        final ApplicationManager manager = ApplicationManager.getInstance();
+        manager = ApplicationManager.getInstance();
 
-        if(manager.registered){
+        if(user != null){
             firstNameInput.setText(manager.firstName);
             middleNameInput.setText(manager.middleName);
             lastNameInput.setText(manager.lastName);
@@ -48,27 +65,41 @@ public class EditInfo extends AppCompatActivity {
         saveInfoBtn.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View view){
-                if(!CheckEmptyInformation()){
-                    String errorText = "You must input all the required information.";
-                    ShowSnackBar(errorText);
-                }
-                else {
-                    //Set the data to the Application Manager
-                    //manager.FullNameSetter("tt","tt","tt");
-                    manager.FullNameSetter(firstNameInput.getText().toString(),
-                            middleNameInput.getText().toString(), lastNameInput.getText().toString());
-                    manager.ContactInfoSetter(numberInput.getText().toString(), emailInput.getText().toString());
-                    manager.registered = true;
+                OnClickSaveBtn();
+            }
+        });
+    }
+    void OnClickSaveBtn(){
+        if(!CheckEmptyInformation()){
+            String errorText = "You must input all the required information.";
+            ShowSnackBar(errorText);
+        }
+        else {
+            //Set the data to the Application Manager
+            //manager.FullNameSetter("tt","tt","tt");
+            manager.FullNameSetter(firstNameInput.getText().toString(),
+                    middleNameInput.getText().toString(), lastNameInput.getText().toString());
+            manager.ContactInfoSetter(numberInput.getText().toString(), emailInput.getText().toString());
 
-                    Intent intent = new Intent(EditInfo.this, MainScreen.class);
+            manager.FirebaseSaveInformation(new ApplicationManager.SaveFinishCallBack() {
+                @Override
+                public void OnCallBack() {
+                    Toast.makeText(EditInfo.this,"Saved!",Toast.LENGTH_SHORT).show();
+                    Intent intent = new Intent(EditInfo.this,MainScreen.class);
                     if (MainScreen.mainScreen != null) {
                         MainScreen.mainScreen.finish();
                     }
                     startActivity(intent);
                     EditInfo.this.finish();
                 }
-            }
-        });
+            }, new ApplicationManager.SaveErrorCallBack() {
+                @Override
+                public void OnCallBack() {
+                    Toast.makeText(EditInfo.this,"Something went wrong! Please try again.",
+                            Toast.LENGTH_SHORT);
+                }
+            });
+        }
     }
     void CheckNames(){
         Log.d("Click","names");
@@ -85,8 +116,6 @@ public class EditInfo extends AppCompatActivity {
     }
     void CheckContacts(){
 
-        if(!TextUtils.isEmpty(emailInput.getText().toString())) emailBool =true;
-        else emailBool=false;
         if(!TextUtils.isEmpty(numberInput.getText().toString())) numberBool =true;
         else numberBool = false;
     }
@@ -94,7 +123,7 @@ public class EditInfo extends AppCompatActivity {
         CheckNames();
         CheckContacts();
         //Log.d("Click", String.valueOf(firstBool)+String.valueOf(middleBool)+String.valueOf(lastBool));
-        if(!firstBool||!middleBool||!lastBool||!emailBool||!numberBool){
+        if(!firstBool||!middleBool||!lastBool||!numberBool){
             return false;
         }
         else {

@@ -18,6 +18,8 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
+import java.util.HashMap;
+
 public class ApplicationManager {
     static ApplicationManager manager = new ApplicationManager();
     private ApplicationManager(){
@@ -65,6 +67,36 @@ public class ApplicationManager {
         });
     }
     public interface FirebaseRetrieveFinish{
+        void OnCallBack();
+    }
+
+    public void FirebaseSaveInformation(SaveFinishCallBack finish,SaveErrorCallBack error){
+        String userId = firebaseUser.getUid();
+
+        HashMap<String,String> hashMap = new HashMap<>();
+        hashMap.put("userId",userId);
+        hashMap.put("firstName",firstName);
+        hashMap.put("middleName",middleName);
+        hashMap.put("lastName",lastName);
+        hashMap.put("number",number);
+        hashMap.put("email",email);
+        databaseReference.child(userId).setValue(hashMap).
+                addOnCompleteListener(new OnCompleteListener<Void>() {
+                    @Override
+                    public void onComplete(@NonNull Task<Void> task) {
+                        if(task.isSuccessful()){
+                            finish.OnCallBack();
+                        }
+                        else{
+                            error.OnCallBack();
+                        }
+                    }
+                });
+    }
+    public interface SaveFinishCallBack{
+        void OnCallBack();
+    }
+    public interface SaveErrorCallBack{
         void OnCallBack();
     }
     public void PrintInfo(String debugName){

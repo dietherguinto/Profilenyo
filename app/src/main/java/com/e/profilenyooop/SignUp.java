@@ -30,10 +30,12 @@ public class SignUp extends AppCompatActivity {
     FirebaseAuth mAuth;
     FirebaseDatabase firebaseDatabase;
     DatabaseReference databaseReference;
+    DatabaseReference publicDatabaseReference;
 
     EditText firstNameInput,middleNameInput,lastNameInput;
     EditText numberInput,emailInput,passwordInput;
 
+    String firstName, middleName, lastName, number, email;
     Button signUpBtn,logInBtn;
 
     boolean firstNameEmpty=false,middleNameEmpty=false,lastNameEmpty=false;
@@ -47,6 +49,7 @@ public class SignUp extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         firebaseDatabase = FirebaseDatabase.getInstance();
         databaseReference = firebaseDatabase.getReference("Users");
+        publicDatabaseReference= firebaseDatabase.getReference("Public");
 
         firstNameInput = findViewById(R.id.firstNameInput);
         middleNameInput = findViewById(R.id.middleNameInput);
@@ -79,15 +82,20 @@ public class SignUp extends AppCompatActivity {
     }
     void SignUpButton(View view){
         if(CheckInput(view)) {
-            CreateUser();
+            CreateUser(new FinishCreateCallBack() {
+                @Override
+                public void OnCallBack() {
+                    CreateInformationPublic();
+                }
+            });
         }
     }
-    void CreateUser(){
-        String firstName = firstNameInput.getText().toString();
-        String middleName = middleNameInput.getText().toString();
-        String lastName = lastNameInput.getText().toString();
-        String number = numberInput.getText().toString();
-        String email = emailInput.getText().toString();
+    void CreateUser(FinishCreateCallBack finishCreateCallBack){
+        firstName = firstNameInput.getText().toString();
+        middleName = middleNameInput.getText().toString();
+        lastName = lastNameInput.getText().toString();
+        number = numberInput.getText().toString();
+        email = emailInput.getText().toString();
         String password = passwordInput.getText().toString();
 
         mAuth.createUserWithEmailAndPassword(email,password).addOnCompleteListener(new OnCompleteListener<AuthResult>() {
@@ -109,10 +117,7 @@ public class SignUp extends AppCompatActivity {
                         @Override
                         public void onComplete(@NonNull Task<Void> task) {
                             if(task.isSuccessful()){
-                                Toast.makeText(SignUp.this,"User is created", Toast.LENGTH_SHORT).show();
-                                Intent intent = new Intent(SignUp.this,LogIn.class);
-                                startActivity(intent);
-                                SignUp.this.finish();
+                                finishCreateCallBack.OnCallBack();
                             }
                             else{
                                 Toast.makeText(SignUp.this,"Error Storing",Toast.LENGTH_SHORT).show();
@@ -122,6 +127,30 @@ public class SignUp extends AppCompatActivity {
                 }
                 else{
                     Toast.makeText(SignUp.this,"Error creating User",Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+    interface FinishCreateCallBack{
+        void OnCallBack();
+    }
+    void CreateInformationPublic(){
+        HashMap<String,String> publicHashMap = new HashMap<>();
+        String fullName = firstName + " " + middleName.charAt(0) + ". " + lastName;
+        publicHashMap.put("fullName",fullName);
+        publicHashMap.put("number",number);
+        publicDatabaseReference.child(firstName).setValue(publicHashMap).addOnCompleteListener(new OnCompleteListener<Void>() {
+            @Override
+            public void onComplete(@NonNull Task<Void> task) {
+                if(task.isSuccessful()){
+                    Toast.makeText(SignUp.this, "Created Successfully", Toast.LENGTH_SHORT).show();
+                    Intent intent = new Intent(SignUp.this,LogIn.class);
+                    startActivity(intent);
+                    SignUp.this.finish();
+                }
+                else{
+                    mAuth.getCurrentUser().delete();
+                    Toast.makeText(SignUp.this,"Something went wrong!",Toast.LENGTH_SHORT);
                 }
             }
         });
