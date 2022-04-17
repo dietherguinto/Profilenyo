@@ -29,10 +29,8 @@ public class MainScreen extends AppCompatActivity {
     FirebaseUser user;
     DatabaseReference databaseReference;
 
-
-
     TextView fullName,number,email;
-    Button editInfoBtn, signOutBtn,scanBtn, generateQRBtn;
+    Button editInfoBtn, signOutBtn,scanBtn;
     ImageView QRImage;
 
     public static Activity mainScreen;
@@ -73,7 +71,6 @@ public class MainScreen extends AppCompatActivity {
         editInfoBtn = (Button) findViewById(R.id.editInfoBtn);
         signOutBtn = findViewById(R.id.signOutButton);
         scanBtn = findViewById(R.id.scanButton);
-        generateQRBtn = findViewById(R.id.QRGenerateBtn);
 
         editInfoBtn.setOnClickListener(new View.OnClickListener(){
             @Override
@@ -98,17 +95,7 @@ public class MainScreen extends AppCompatActivity {
                 startActivity(new Intent(MainScreen.this,Scanner.class));
             }
         });
-        generateQRBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(manager.firstName.isEmpty()){
-                    Toast.makeText(MainScreen.this,"Please try again!", Toast.LENGTH_SHORT);
-                }
-                else{
-                    CreateQRImage(manager.firstName);
-                }
-            }
-        });
+
 
         /*if(user!=null && manager.getFirebaseAuth()!=null) {
             fullName.setText(manager.firstName);

@@ -4,13 +4,21 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.os.Bundle;
+import android.os.Handler;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.budiyev.android.codescanner.AutoFocusMode;
+import com.budiyev.android.codescanner.CodeScanner;
+import com.budiyev.android.codescanner.CodeScannerView;
+import com.budiyev.android.codescanner.DecodeCallback;
+import com.budiyev.android.codescanner.ScanMode;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
@@ -18,6 +26,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.zxing.Result;
 
 public class Scanner extends AppCompatActivity {
 
@@ -25,11 +34,14 @@ public class Scanner extends AppCompatActivity {
     FirebaseUser user;
     DatabaseReference publicDatabaseReference;
 
-    EditText searchNameInput;
+    CodeScanner codeScanner;
+    CodeScannerView codeScannerView;
+
     TextView fullNameView, numberView;
-    Button searchButton;
+    ProgressBar progressBar;
 
     String fullName, number;
+    boolean isLoading = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,55 +52,104 @@ public class Scanner extends AppCompatActivity {
         user = mAuth.getCurrentUser();
         publicDatabaseReference = FirebaseDatabase.getInstance().getReference("Public");
 
+        codeScannerView = findViewById(R.id.scannerView);
+        codeScanner = new CodeScanner(this,codeScannerView);
+        CodeScannerApply();
+        CodeScannerRun();
+
         fullNameView = findViewById(R.id.fullNameView);
         numberView = findViewById(R.id.numberView);
-        searchNameInput = findViewById(R.id.searchInput);
-        searchButton = findViewById(R.id.searchButton);
+        progressBar = findViewById(R.id.progressBar);
 
-        searchButton.setOnClickListener(new View.OnClickListener() {
+        progressBar.setVisibility(View.GONE);
+        isLoading=false;
+        codeScanner.startPreview();
+
+        codeScannerView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                OnclickSearchButton();
+                codeScanner.startPreview();
             }
         });
+
     }
 
-    void OnclickSearchButton(){
-        FindUser(new FinishFindUser() {
+    void CodeScannerApply(){
+        codeScanner.setCamera(CodeScanner.CAMERA_BACK);
+        codeScanner.setFormats(CodeScanner.ALL_FORMATS);
+        codeScanner.setAutoFocusMode(AutoFocusMode.SAFE);
+        codeScanner.setScanMode(ScanMode.CONTINUOUS);
+        codeScanner.setAutoFocusEnabled(true);
+        codeScanner.setFlashEnabled(false);
+    }
+    void CodeScannerRun(){
+        codeScanner.setDecodeCallback(new DecodeCallback() {
             @Override
-            public void OnCallBack() {
-                fullNameView.setText(fullName);
-                numberView.setText(number);
-                Toast.makeText(Scanner.this,"Scanned!",Toast.LENGTH_SHORT);
+            public void onDecoded(@NonNull Result result) {
+                if(isLoading) return;
+                isLoading=true;
+                Log.d("Click","decoding");
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        FindUser(result.getText(), new FinishFindUser() {
+                            @Override
+                            public void OnCallBack() {
+                                Log.d("Click","Finish");
+
+                                fullNameView.setText(fullName);
+                                numberView.setText(number);
+                                //codeScanner.startPreview();
+                                isLoadingPause(3000);
+                                progressBar.setVisibility(View.GONE);
+                                Toast.makeText(Scanner.this,"Scanned",Toast.LENGTH_SHORT).show();
+                            }
+                        });
+
+                    }
+                });
             }
         });
     }
 
-    void FindUser(FinishFindUser finishFindUser){
-        String searchName = searchNameInput.getText().toString();
-        if(!TextUtils.isEmpty(searchName)){
-            publicDatabaseReference.child(searchName).get().addOnCompleteListener(new OnCompleteListener<DataSnapshot>() {
-                @Override
-                public void onComplete(@NonNull Task<DataSnapshot> task) {
-                    if(task.isSuccessful()){
-                        if(task.getResult().exists()) {
-                            DataSnapshot dataSnapshot = task.getResult();
-                            fullName = String.valueOf(dataSnapshot.child("fullName").getValue());
-                            number = String.valueOf(dataSnapshot.child("number").getValue());
-                            finishFindUser.OnCallBack();
-                        }
-                        else{
-                            Toast.makeText(Scanner.this,"User doesn't exists",Toast.LENGTH_SHORT);
-                        }
+    void FindUser(String find, FinishFindUser finishFindUser){
+        //String searchName = searchNameInput.getText().toString();
+        publicDatabaseReference.child(find).get().addOnCompleteListener(new OnCompleteListener<DataSnapshot>() {
+            @Override
+            public void onComplete(@NonNull Task<DataSnapshot> task) {
+                progressBar.setVisibility(View.VISIBLE);
+                if(task.isSuccessful()){
+                    if(task.getResult().exists()) {
+                        DataSnapshot dataSnapshot = task.getResult();
+                        fullName = String.valueOf(dataSnapshot.child("fullName").getValue());
+                        number = String.valueOf(dataSnapshot.child("number").getValue());
+                        finishFindUser.OnCallBack();
                     }
                     else{
-                        Toast.makeText(Scanner.this,"Something went wrong!",Toast.LENGTH_SHORT);
+                        Log.d("Click","Doesn't exists");
+                        isLoadingPause(3000);
+                        Toast.makeText(Scanner.this,"User doesn't exists",Toast.LENGTH_SHORT).show();
+                        progressBar.setVisibility(View.GONE);
                     }
                 }
-            });
-        }
+                else{
+                    Toast.makeText(Scanner.this,"Something went wrong!",Toast.LENGTH_SHORT).show();
+                    isLoading = false;
+                }
+            }
+        });
+
     }
     interface FinishFindUser{
         void OnCallBack();
+    }
+    void isLoadingPause(int delay){
+        Handler handler = new Handler();
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                isLoading = false;
+            }
+        },delay);
     }
 }
