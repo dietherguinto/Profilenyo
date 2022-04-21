@@ -30,7 +30,7 @@ public class MainScreen extends AppCompatActivity {
     DatabaseReference databaseReference;
 
     TextView fullName,number,email;
-    Button editInfoBtn, signOutBtn,scanBtn;
+    Button editInfoBtn, signOutBtn,scanBtn, historyBtn;
     ImageView QRImage;
 
     public static Activity mainScreen;
@@ -71,6 +71,7 @@ public class MainScreen extends AppCompatActivity {
         editInfoBtn = (Button) findViewById(R.id.editInfoBtn);
         signOutBtn = findViewById(R.id.signOutButton);
         scanBtn = findViewById(R.id.scanButton);
+        historyBtn = findViewById(R.id.historyButton);
 
         editInfoBtn.setOnClickListener(new View.OnClickListener(){
             @Override
@@ -93,6 +94,12 @@ public class MainScreen extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 startActivity(new Intent(MainScreen.this,Scanner.class));
+            }
+        });
+        historyBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startActivity(new Intent(MainScreen.this, ScannedHistory.class));
             }
         });
 
