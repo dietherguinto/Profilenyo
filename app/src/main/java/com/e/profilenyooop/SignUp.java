@@ -22,6 +22,8 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.text.method.HideReturnsTransformationMethod;
+import android.text.method.PasswordTransformationMethod;
 
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
@@ -134,6 +136,7 @@ public class SignUp extends AppCompatActivity {
             }
         });
     }
+
 
     void LogInButton(){
         if(isLoading) Toast.makeText(SignUp.this,"Please Wait",Toast.LENGTH_SHORT).show();
