@@ -34,11 +34,13 @@ public class ApplicationManager {
     public Integer birthDay, birthMonth,birthYear;
     private FirebaseAuth mAuth;
     private DatabaseReference databaseReference;
+    private DatabaseReference publicDatabaseReference;
     private FirebaseUser firebaseUser;
 
     public void SetNetworkInfo(){
         mAuth = FirebaseAuth.getInstance();
         databaseReference = FirebaseDatabase.getInstance().getReference("Users");
+        publicDatabaseReference = FirebaseDatabase.getInstance().getReference("Public");
         firebaseUser = mAuth.getCurrentUser();
     }
     public void UpdateInformation(Context context, FirebaseRetrieveFinish finish){
@@ -100,7 +102,7 @@ public class ApplicationManager {
                     @Override
                     public void onComplete(@NonNull Task<Void> task) {
                         if(task.isSuccessful()){
-                            finish.OnCallBack();
+                            MakeInformationPublic(finish, error);
                         }
                         else{
                             error.OnCallBack();
@@ -155,5 +157,25 @@ public class ApplicationManager {
         mAuth = null;
         firebaseUser = null;
         databaseReference = null;
+    }
+    void MakeInformationPublic(SaveFinishCallBack finish,SaveErrorCallBack error){
+        HashMap<String,String> publicHashMap = new HashMap<>();
+        String fullName = firstName + " " + middleName.charAt(0) + ". " + lastName;
+        publicHashMap.put("fullName",fullName);
+        publicHashMap.put("gender", gender);
+        publicHashMap.put("birthDay", birthDay.toString());
+        publicHashMap.put("birthMonth", birthMonth.toString());
+        publicHashMap.put("birthYear", birthYear.toString());
+        publicHashMap.put("number",number);
+        publicHashMap.put("address",address);
+        publicDatabaseReference.child(firebaseUser.getUid()).setValue(publicHashMap).addOnCompleteListener(new OnCompleteListener<Void>() {
+            @Override
+            public void onComplete(@NonNull Task<Void> task) {
+                if(task.isSuccessful()){
+                    finish.OnCallBack();
+                }
+                else error.OnCallBack();
+            }
+        });
     }
 }

@@ -3,13 +3,16 @@ package com.e.profilenyooop;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.DigitalClock;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -28,6 +31,8 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.zxing.Result;
 
+import java.util.Calendar;
+
 public class Scanner extends AppCompatActivity {
 
     FirebaseAuth mAuth;
@@ -39,14 +44,19 @@ public class Scanner extends AppCompatActivity {
 
     TextView fullNameView, numberView;
     ProgressBar progressBar;
+    DigitalClock digitalClock;
+
+    LinearLayout parentLayout;
 
     String fullName, number;
+    String lastScanned="none";
     boolean isLoading = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_scanner);
+        getSupportActionBar().hide();
 
         mAuth = FirebaseAuth.getInstance();
         user = mAuth.getCurrentUser();
@@ -57,9 +67,11 @@ public class Scanner extends AppCompatActivity {
         CodeScannerApply();
         CodeScannerRun();
 
-        fullNameView = findViewById(R.id.fullNameView);
-        numberView = findViewById(R.id.numberView);
+        //fullNameView = findViewById(R.id.fullNameView);
+        //numberView = findViewById(R.id.numberView);
         progressBar = findViewById(R.id.progressBar);
+        digitalClock = findViewById(R.id.digitalClock);
+        parentLayout = findViewById(R.id.layoutParent);
 
         progressBar.setVisibility(View.GONE);
         isLoading=false;
@@ -86,6 +98,11 @@ public class Scanner extends AppCompatActivity {
         codeScanner.setDecodeCallback(new DecodeCallback() {
             @Override
             public void onDecoded(@NonNull Result result) {
+                /*if(lastScanned.equals(result.getText())) {
+                    Toast.makeText(Scanner.this,"Already Scanned!",Toast.LENGTH_LONG).show();
+                    Log.d("Click","decoding");
+                    return;
+                }*/
                 if(isLoading) return;
                 isLoading=true;
                 Log.d("Click","decoding");
@@ -94,12 +111,30 @@ public class Scanner extends AppCompatActivity {
                     public void run() {
                         FindUser(result.getText(), new FinishFindUser() {
                             @Override
-                            public void OnCallBack() {
+                            public void OnCallBack(String fullName, String age) {
                                 Log.d("Click","Finish");
 
-                                fullNameView.setText(fullName);
-                                numberView.setText(number);
-                                //codeScanner.startPreview();
+                                View historyView = getLayoutInflater().inflate(R.layout.layout_row_history,null,false);
+                                TextView historyName = historyView.findViewById(R.id.tv_Name);
+                                TextView historyTime = historyView.findViewById(R.id.tv_Time);
+                                TextView historyAge = historyView.findViewById(R.id.tv_Age);
+                                Button historyViewBtn = historyView.findViewById(R.id.btn_View);
+
+                                historyName.setText(fullName);
+                                historyTime.setText(digitalClock.getText());
+                                historyAge.setText(age);
+                                historyViewBtn.setOnClickListener(new View.OnClickListener() {
+                                    @Override
+                                    public void onClick(View view) {
+                                        OnViewProfile(result.getText(),age);
+                                    }
+                                });
+
+                                parentLayout.addView(historyView,1);
+                                lastScanned = result.getText();
+                                //Log.d("Click",bDay+" "+ bMonth+" "+bYear);
+                                //fullNameView.setText(result.getText());
+                                Log.d("Click","Finish");
                                 isLoadingPause(3000);
                                 progressBar.setVisibility(View.GONE);
                                 Toast.makeText(Scanner.this,"Scanned",Toast.LENGTH_SHORT).show();
@@ -122,8 +157,13 @@ public class Scanner extends AppCompatActivity {
                     if(task.getResult().exists()) {
                         DataSnapshot dataSnapshot = task.getResult();
                         String fullName = String.valueOf(dataSnapshot.child("fullName").getValue());
+                        int bDay = Integer.parseInt((String) dataSnapshot.child("birthDay").getValue());
+                        int bMonth = Integer.parseInt((String) dataSnapshot.child("birthMonth").getValue());
+                        int bYear = Integer.parseInt((String) dataSnapshot.child("birthYear").getValue());
+
+                        String age = getAge(bDay,bMonth,bYear);
                         //String time = String.valueOf(dataSnapshot.child("").getValue());
-                        finishFindUser.OnCallBack();
+                        finishFindUser.OnCallBack(fullName, age);
                     }
                     else{
                         Log.d("Click","Doesn't exists");
@@ -141,7 +181,7 @@ public class Scanner extends AppCompatActivity {
 
     }
     interface FinishFindUser{
-        void OnCallBack();
+        void OnCallBack(String fullName, String age);
     }
     void isLoadingPause(int delay){
         Handler handler = new Handler();
@@ -151,5 +191,26 @@ public class Scanner extends AppCompatActivity {
                 isLoading = false;
             }
         },delay);
+    }
+    String getAge(int bDay, int bMonth, int bYear){
+        Calendar givenCalendar = Calendar.getInstance();
+        Calendar today = Calendar.getInstance();
+
+        Log.d("Mouse", String.valueOf(today.get(Calendar.DATE)));
+        givenCalendar.set(bYear,bMonth,bDay);
+        int age = today.get(Calendar.YEAR) - givenCalendar.get(Calendar.YEAR);
+
+        if(today.get(Calendar.DAY_OF_YEAR)<givenCalendar.get(Calendar.DAY_OF_YEAR)) age--;
+
+        return age +" years old";
+    }
+    void OnViewProfile(String userId,String age){
+        Log.d("Mouse",userId);
+        Intent intent = new Intent(Scanner.this,ScannedProfile.class);
+        Bundle b = new Bundle();
+        b.putString("age",age);
+        b.putString("userId",userId);
+        intent.putExtras(b);
+        startActivity(intent);
     }
 }

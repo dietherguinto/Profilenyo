@@ -222,6 +222,8 @@ public class SignUp extends AppCompatActivity {
         publicHashMap.put("birthMonth", birthMonth.toString());
         publicHashMap.put("birthYear", birthYear.toString());
         publicHashMap.put("number",number);
+        publicHashMap.put("address",address);
+
         publicDatabaseReference.child(user.getUid()).setValue(publicHashMap).addOnCompleteListener(new OnCompleteListener<Void>() {
             @Override
             public void onComplete(@NonNull Task<Void> task) {

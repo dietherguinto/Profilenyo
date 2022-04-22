@@ -7,6 +7,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.DigitalClock;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -18,6 +19,7 @@ public class ScannedHistory extends AppCompatActivity {
     LinearLayout parentLayout;
     Button btn_create;
     EditText inputName;
+    DigitalClock digitalClock;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,6 +29,7 @@ public class ScannedHistory extends AppCompatActivity {
         parentLayout = findViewById(R.id.parentLinearLayout);
         btn_create = findViewById(R.id.btn_Create);
         inputName = findViewById(R.id.inputName);
+        digitalClock = findViewById(R.id.digitalClock);
 
         btn_create.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -48,6 +51,7 @@ public class ScannedHistory extends AppCompatActivity {
         Button historyViewBtn = historyView.findViewById(R.id.btn_View);
 
         historyName.setText(firstName);
+        historyTime.setText(digitalClock.getText());
         historyViewBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -55,7 +59,7 @@ public class ScannedHistory extends AppCompatActivity {
             }
         });
 
-        parentLayout.addView(historyView);
+        parentLayout.addView(historyView,1);
         Log.d("Click","Finish");
     }
 }

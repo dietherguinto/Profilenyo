@@ -15,6 +15,9 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
         <activity
+            android:name=".ScannedProfile"
+            android:exported="false" />
+        <activity
             android:name=".ScannedHistory"
             android:exported="false" />
         <activity

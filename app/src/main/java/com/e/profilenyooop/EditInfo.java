@@ -154,4 +154,5 @@ public class EditInfo extends AppCompatActivity {
         Snackbar snackbar = Snackbar.make(constraint,text,Snackbar.LENGTH_LONG);
         snackbar.show();
     }
+
 }

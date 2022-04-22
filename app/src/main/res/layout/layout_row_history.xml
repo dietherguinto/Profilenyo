@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
+    android:padding="8dp"
     >
 
     <LinearLayout
@@ -69,7 +70,7 @@
                         android:layout_height="wrap_content"
                         android:hint="10:30 PM"
                         android:textColor="@android:color/black"
-                        android:textSize="30dp"
+                        android:textSize="25dp"
                         />
                     </LinearLayout>
                     <Button
