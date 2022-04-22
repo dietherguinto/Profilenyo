@@ -121,8 +121,8 @@ public class Scanner extends AppCompatActivity {
                 if(task.isSuccessful()){
                     if(task.getResult().exists()) {
                         DataSnapshot dataSnapshot = task.getResult();
-                        fullName = String.valueOf(dataSnapshot.child("fullName").getValue());
-                        number = String.valueOf(dataSnapshot.child("number").getValue());
+                        String fullName = String.valueOf(dataSnapshot.child("fullName").getValue());
+                        //String time = String.valueOf(dataSnapshot.child("").getValue());
                         finishFindUser.OnCallBack();
                     }
                     else{

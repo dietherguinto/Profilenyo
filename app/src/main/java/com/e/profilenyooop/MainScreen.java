@@ -10,6 +10,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,9 +30,12 @@ public class MainScreen extends AppCompatActivity {
     FirebaseUser user;
     DatabaseReference databaseReference;
 
-    TextView fullName,number,email;
+    TextView fullName,number,email,gender,birthDate;
     Button editInfoBtn, signOutBtn,scanBtn, historyBtn;
+    ProgressBar progressBar;
     ImageView QRImage;
+
+    boolean isLoading = false;
 
     public static Activity mainScreen;
     @Override
@@ -39,6 +43,9 @@ public class MainScreen extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main_screen);
         //Assign
+        progressBar = findViewById(R.id.progressBar);
+        progressBar.setVisibility(View.VISIBLE);
+        isLoading=true;
         ApplicationManager manager = ApplicationManager.getInstance();
         manager.SetNetworkInfo();
         manager.UpdateInformation(MainScreen.this, new ApplicationManager.FirebaseRetrieveFinish() {
@@ -49,12 +56,17 @@ public class MainScreen extends AppCompatActivity {
                     fullName.setText(manager.FullNameFormat());
                     number.setText(manager.number);
                     email.setText(manager.email);
-                    CreateQRImage(manager.firstName);
+                    gender.setText(manager.gender);
+                    birthDate.setText(manager.GetBirthDate());
+                    CreateQRImage(manager.getFirebaseAuth().getCurrentUser().getUid());
                     Log.d("Click",email.getText().toString());
+                    progressBar.setVisibility(View.INVISIBLE);
+                    isLoading = false;
                 }
                 else{
                     Log.d("Click","Failed to Load text");
-                    Toast.makeText(MainScreen.this, "Something went wrong!", Toast.LENGTH_SHORT).show();
+                    progressBar.setVisibility(View.INVISIBLE);
+                    Toast.makeText(MainScreen.this, "Something went wrong!, Please Try Again", Toast.LENGTH_SHORT).show();
                 }
             }
         });
@@ -66,16 +78,23 @@ public class MainScreen extends AppCompatActivity {
         fullName = findViewById(R.id.fullName);
         number = findViewById(R.id.number);
         email = findViewById(R.id.email);
+        gender = findViewById(R.id.gender);
+        birthDate = findViewById(R.id.birthDate);
         QRImage = findViewById(R.id.QRImage);
-        mainScreen = this;
-        editInfoBtn = (Button) findViewById(R.id.editInfoBtn);
+        editInfoBtn = findViewById(R.id.editInfoBtn);
         signOutBtn = findViewById(R.id.signOutButton);
         scanBtn = findViewById(R.id.scanButton);
         historyBtn = findViewById(R.id.historyButton);
+        mainScreen = this;
+
 
         editInfoBtn.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View view){
+                if(isLoading) {
+                    PleaseWait();
+                    return;
+                }
                 Intent intent = new Intent(MainScreen.this,EditInfo.class);
                 startActivity(intent);
             }
@@ -83,6 +102,7 @@ public class MainScreen extends AppCompatActivity {
         signOutBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+
                 mAuth.signOut();
                 manager.ClearInformation();
                 Intent intent = new Intent(MainScreen.this,LogIn.class);
@@ -93,12 +113,20 @@ public class MainScreen extends AppCompatActivity {
         scanBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                if(isLoading) {
+                    PleaseWait();
+                    return;
+                }
                 startActivity(new Intent(MainScreen.this,Scanner.class));
             }
         });
         historyBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                if(isLoading) {
+                    PleaseWait();
+                    return;
+                }
                 startActivity(new Intent(MainScreen.this, ScannedHistory.class));
             }
         });
@@ -114,6 +142,9 @@ public class MainScreen extends AppCompatActivity {
             Log.d("Click","Failed to Load text");
             Toast.makeText(MainScreen.this, "Something went wrong!", Toast.LENGTH_SHORT).show();
         }*/
+    }
+    public void PleaseWait(){
+        Toast.makeText(MainScreen.this,"Please Wait",Toast.LENGTH_SHORT).show();
     }
     public void CreateQRImage(String text){
         MultiFormatWriter mWriter = new MultiFormatWriter();

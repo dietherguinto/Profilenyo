@@ -10,6 +10,7 @@ import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -24,7 +25,9 @@ public class LogIn extends AppCompatActivity {
 
     EditText emailInput,passwordInput;
     Button logInBtn,signUpBtn;
+    ProgressBar progressBar;
 
+    boolean isLoading = false;
     boolean emailEmpty=false, passwordEmpty=false;
 
     @Override
@@ -36,6 +39,7 @@ public class LogIn extends AppCompatActivity {
 
         emailInput = findViewById(R.id.emailInput);
         passwordInput = findViewById(R.id.passwordInput);
+        progressBar = findViewById(R.id.progressBar);
 
         logInBtn = findViewById(R.id.logInButton);
         signUpBtn = findViewById(R.id.signUpButton);
@@ -54,8 +58,15 @@ public class LogIn extends AppCompatActivity {
         });
     }
     void LogInButton(View view){
+        if(isLoading) return;
+        isLoading = true;
+        progressBar.setVisibility(View.VISIBLE);
         if(CheckInput(view)) {
             LogInUser();
+        }
+        else {
+            progressBar.setVisibility(View.INVISIBLE);
+            isLoading = false;
         }
     }
     boolean CheckInput(View view){
@@ -86,11 +97,15 @@ public class LogIn extends AppCompatActivity {
             @Override
             public void onComplete(@NonNull Task<AuthResult> task) {
                 if(task.isSuccessful()){
+                    progressBar.setVisibility(View.INVISIBLE);
+                    isLoading=false;
                     Intent intent = new Intent(LogIn.this,MainScreen.class);
                     startActivity(intent);
                     LogIn.this.finish();
                 }
                 else{
+                    progressBar.setVisibility(View.INVISIBLE);
+                    isLoading=false;
                     Toast.makeText(LogIn.this,"Log-In Error",Toast.LENGTH_SHORT).show();
                 }
             }
@@ -100,7 +115,6 @@ public class LogIn extends AppCompatActivity {
     void SignUpButton(){
         Intent intent = new Intent(LogIn.this, SignUp.class);
         startActivity(intent);
-        LogIn.this.finish();
     }
     void ShowSnackbar(String text, View view){
         Snackbar snackbar= Snackbar.make(view,text,Snackbar.LENGTH_SHORT);

@@ -28,9 +28,10 @@ public class ApplicationManager {
     public static ApplicationManager getInstance(){
         return manager;
     }
-    public boolean registered = false;
-    public String firstName, middleName,lastName;
-    public String number, email;
+    //public boolean registered = false;
+    public String firstName, middleName,lastName,gender;
+    public String number, email, address;
+    public Integer birthDay, birthMonth,birthYear;
     private FirebaseAuth mAuth;
     private DatabaseReference databaseReference;
     private FirebaseUser firebaseUser;
@@ -51,8 +52,17 @@ public class ApplicationManager {
                         firstName = String.valueOf(dataSnapshot.child("firstName").getValue());
                         middleName = String.valueOf(dataSnapshot.child("middleName").getValue());
                         lastName = String.valueOf(dataSnapshot.child("lastName").getValue());
+                        gender = String.valueOf(dataSnapshot.child("gender").getValue());
                         email = String.valueOf(dataSnapshot.child("email").getValue());
                         number = String.valueOf(dataSnapshot.child("number").getValue());
+                        address=String.valueOf(dataSnapshot.child("address").getValue());
+                        String bDay =  String.valueOf(dataSnapshot.child("birthDay").getValue());
+                        String bMonth = String.valueOf(dataSnapshot.child("birthMonth").getValue());
+                        String bYear = String.valueOf(dataSnapshot.child("birthYear").getValue());
+                        Log.d("Click",bDay+firstName);
+                        birthDay = Integer.parseInt(bDay);
+                        birthMonth = Integer.parseInt(bMonth);
+                        birthYear= Integer.parseInt(bYear);
                         finish.OnCallBack();
                     }
                     else{
@@ -78,8 +88,13 @@ public class ApplicationManager {
         hashMap.put("firstName",firstName);
         hashMap.put("middleName",middleName);
         hashMap.put("lastName",lastName);
+        hashMap.put("gender", gender);
+        hashMap.put("birthDay", birthDay.toString());
+        hashMap.put("birthMonth", birthMonth.toString());
+        hashMap.put("birthYear", birthYear.toString());
         hashMap.put("number",number);
         hashMap.put("email",email);
+        hashMap.put("address",address);
         databaseReference.child(userId).setValue(hashMap).
                 addOnCompleteListener(new OnCompleteListener<Void>() {
                     @Override
@@ -108,9 +123,17 @@ public class ApplicationManager {
         middleName=middle;
         lastName=last;
     }
-    public void ContactInfoSetter(String num,String mail){
+    public void ContactInfoSetter(String num,String mail,String addr){
         number=num;
         email=mail;
+        address=addr;
+    }
+    public String GetBirthDate(){
+        return numberTenthFormat(birthMonth)+"/"+numberTenthFormat(birthDay)+"/"+birthYear;
+    }
+    public String numberTenthFormat(Integer integer){
+        if(integer<10) return "0"+integer;
+        else return integer.toString();
     }
     public String FullNameFormat(){
         return firstName+" " + middleName.charAt(0)+ ". " + lastName;
@@ -122,6 +145,11 @@ public class ApplicationManager {
         firstName = null;
         middleName = null;
         lastName = null;
+        gender = null;
+        birthDay = null;
+        birthMonth=null;
+        birthYear=null;
+        address=null;
         email= null;
         number= null;
         mAuth = null;

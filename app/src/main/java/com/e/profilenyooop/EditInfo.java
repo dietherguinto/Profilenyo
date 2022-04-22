@@ -10,6 +10,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,13 +29,16 @@ public class EditInfo extends AppCompatActivity {
     ApplicationManager manager;
 
     EditText firstNameInput,lastNameInput,middleNameInput;
-    EditText numberInput;
+    EditText numberInput,addressInput;
     TextView emailInput;
     Button saveInfoBtn;
+    ProgressBar progressBar;
+
     ConstraintLayout constraint;
 
+    boolean isLoading = false;
     boolean firstBool = false,middleBool=false, lastBool =false;
-    boolean numberBool = false;
+    boolean numberBool = false, addressBool = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,9 +53,11 @@ public class EditInfo extends AppCompatActivity {
         lastNameInput = findViewById(R.id.lastNameInput);
         middleNameInput = findViewById(R.id.middleNameInput);
         numberInput = findViewById(R.id.numberInput);
+        addressInput = findViewById(R.id.addressInput);
         emailInput = findViewById(R.id.emailInput);
         saveInfoBtn = (Button) findViewById(R.id.buttonSaveInfo);
         constraint = findViewById(R.id.editInfoConstraint);
+        progressBar= findViewById( R.id.progressBar);
         manager = ApplicationManager.getInstance();
 
         if(user != null){
@@ -60,6 +66,7 @@ public class EditInfo extends AppCompatActivity {
             lastNameInput.setText(manager.lastName);
             emailInput.setText(manager.email);
             numberInput.setText(manager.number);
+            addressInput.setText(manager.address);
         }
 
         saveInfoBtn.setOnClickListener(new View.OnClickListener(){
@@ -70,7 +77,12 @@ public class EditInfo extends AppCompatActivity {
         });
     }
     void OnClickSaveBtn(){
+        if(isLoading) return;
+        isLoading=true;
+        progressBar.setVisibility(View.VISIBLE);
         if(!CheckEmptyInformation()){
+            isLoading = false;
+            progressBar.setVisibility(View.INVISIBLE);
             String errorText = "You must input all the required information.";
             ShowSnackBar(errorText);
         }
@@ -79,7 +91,8 @@ public class EditInfo extends AppCompatActivity {
             //manager.FullNameSetter("tt","tt","tt");
             manager.FullNameSetter(firstNameInput.getText().toString(),
                     middleNameInput.getText().toString(), lastNameInput.getText().toString());
-            manager.ContactInfoSetter(numberInput.getText().toString(), emailInput.getText().toString());
+            manager.ContactInfoSetter(numberInput.getText().toString(), emailInput.getText().toString(),
+                    addressInput.getText().toString());
 
             manager.FirebaseSaveInformation(new ApplicationManager.SaveFinishCallBack() {
                 @Override
@@ -91,12 +104,16 @@ public class EditInfo extends AppCompatActivity {
                     }
                     startActivity(intent);
                     EditInfo.this.finish();
+                    isLoading=false;
+                    progressBar.setVisibility(View.INVISIBLE);
                 }
             }, new ApplicationManager.SaveErrorCallBack() {
                 @Override
                 public void OnCallBack() {
                     Toast.makeText(EditInfo.this,"Something went wrong! Please try again.",
                             Toast.LENGTH_SHORT);
+                    isLoading=false;
+                    progressBar.setVisibility(View.INVISIBLE);
                 }
             });
         }
@@ -115,15 +132,16 @@ public class EditInfo extends AppCompatActivity {
         }else lastBool=false;
     }
     void CheckContacts(){
-
         if(!TextUtils.isEmpty(numberInput.getText().toString())) numberBool =true;
         else numberBool = false;
+        if(!TextUtils.isEmpty(addressInput.getText().toString())) addressBool =true;
+        else addressBool = false;
     }
     boolean CheckEmptyInformation(){
         CheckNames();
         CheckContacts();
         //Log.d("Click", String.valueOf(firstBool)+String.valueOf(middleBool)+String.valueOf(lastBool));
-        if(!firstBool||!middleBool||!lastBool||!numberBool){
+        if(!firstBool||!middleBool||!lastBool||!numberBool||!addressBool){
             return false;
         }
         else {
