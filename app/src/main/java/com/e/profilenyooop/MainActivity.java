@@ -27,15 +27,15 @@ public class MainActivity extends AppCompatActivity {
             public void run() {
                 FirebaseUser user = mAuth.getCurrentUser();
                 if(user==null){
-                    LoadLogInScreen();
+                    LoadWelcomeScreen();
                 }
                 else LoadMainProfile();
             }
         },3000);
 
     }
-    void LoadLogInScreen(){
-        Intent intent = new Intent(MainActivity.this,LogIn.class);
+    void LoadWelcomeScreen(){
+        Intent intent = new Intent(MainActivity.this,WelcomeScreen.class);
         startActivity(intent);
         MainActivity.this.finish();
     }
