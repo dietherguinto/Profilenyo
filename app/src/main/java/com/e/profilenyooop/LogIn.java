@@ -11,6 +11,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -24,7 +25,8 @@ public class LogIn extends AppCompatActivity {
     FirebaseAuth mAuth;
 
     EditText emailInput,passwordInput;
-    Button logInBtn,signUpBtn;
+    TextView signUpText;
+    Button logInBtn;
     ProgressBar progressBar;
 
     boolean isLoading = false;
@@ -42,7 +44,8 @@ public class LogIn extends AppCompatActivity {
         progressBar = findViewById(R.id.progressBar);
 
         logInBtn = findViewById(R.id.logInButton);
-        signUpBtn = findViewById(R.id.signUpButton);
+        signUpText = findViewById(R.id.signUpText);
+        //signUpBtn = findViewById(R.id.signUpButton);
 
         logInBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -50,10 +53,11 @@ public class LogIn extends AppCompatActivity {
                 LogInButton(view);
             }
         });
-        signUpBtn.setOnClickListener(new View.OnClickListener() {
+        signUpText.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                SignUpButton();
+                startActivity(new Intent(LogIn.this, SignUp.class));
+                LogIn.this.finish();
             }
         });
     }
@@ -112,10 +116,6 @@ public class LogIn extends AppCompatActivity {
         });
     }
 
-    void SignUpButton(){
-        Intent intent = new Intent(LogIn.this, SignUp.class);
-        startActivity(intent);
-    }
     void ShowSnackbar(String text, View view){
         Snackbar snackbar= Snackbar.make(view,text,Snackbar.LENGTH_SHORT);
         snackbar.show();
