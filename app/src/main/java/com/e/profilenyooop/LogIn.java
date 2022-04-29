@@ -36,6 +36,7 @@ public class LogIn extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_log_in);
+        getSupportActionBar().hide();
 
         mAuth = FirebaseAuth.getInstance();
 
@@ -105,6 +106,7 @@ public class LogIn extends AppCompatActivity {
                     isLoading=false;
                     Intent intent = new Intent(LogIn.this,MainScreen.class);
                     startActivity(intent);
+                    WelcomeScreen.welcomeScreen.finish();
                     LogIn.this.finish();
                 }
                 else{

@@ -105,7 +105,7 @@ public class MainScreen extends AppCompatActivity {
 
                 mAuth.signOut();
                 manager.ClearInformation();
-                Intent intent = new Intent(MainScreen.this,LogIn.class);
+                Intent intent = new Intent(MainScreen.this,WelcomeScreen.class);
                 startActivity(intent);
                 MainScreen.this.finish();
             }
