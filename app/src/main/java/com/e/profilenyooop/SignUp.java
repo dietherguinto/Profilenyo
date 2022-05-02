@@ -51,7 +51,6 @@ public class SignUp extends AppCompatActivity {
     EditText firstNameInput,middleNameInput,lastNameInput;
     EditText addressInput,numberInput,emailInput,passwordInput;
     RadioGroup radioGender;
-    //RadioButton radioButton;
     String firstName, middleName, lastName, address, number, email, gender;
     Button signUpBtn,logInBtn;
     Integer birthDay,birthMonth,birthYear;

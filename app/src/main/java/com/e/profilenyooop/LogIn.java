@@ -57,7 +57,7 @@ public class LogIn extends AppCompatActivity {
         signUpText.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                startActivity(new Intent(LogIn.this, SignUp.class));
+                startActivity(new Intent(LogIn.this, SignUpFragment.class));
                 LogIn.this.finish();
             }
         });

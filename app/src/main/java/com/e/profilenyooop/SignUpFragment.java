@@ -1,21 +1,49 @@
 package com.e.profilenyooop;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentStatePagerAdapter;
+import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
+import android.widget.Adapter;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.Set;
 
 public class SignUpFragment extends AppCompatActivity {
 
     TextView infoTextView, logInText;
-    Button nextButton, prevButton;
+    public Button nextButton, prevButton;
     ViewPager viewPager;
     SignUpAdapter signUpAdapter;
+    public SignUpTabFragment1 signUpTabFragment1;
+    public SignUpTabFragment2 signUpTabFragment2;
+    public SignUpTabFragment3 signUpTabFragment3;
+
+    String firstName, middleName, lastName, gender;
+    String barangay, city, genAdd, number;
+    String email, password;
+    Integer birthDay,birthMonth,birthYear;
+    boolean isCheckAgree;
+
+    boolean isLoading = false;
+    boolean firstNameEmpty=false,middleNameEmpty=false,lastNameEmpty=false;
+    boolean barangayEmpty = false, cityEmpty = false, genAddEmpty=false
+            ,numberEmpty=false,emailEmpty=false,passwordEmpty=false;
+    boolean genderEmpty=false, birthdateEmpty=false;
+    boolean bDayEmpty = false, bMonthEmpty = false, bYearEmpty = false;
+
+    boolean completeFragment1=false, completeFragment2=false, completeFragment3=false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,6 +60,13 @@ public class SignUpFragment extends AppCompatActivity {
         signUpAdapter = new SignUpAdapter(getSupportFragmentManager());
         setupViewPager(viewPager);
 
+        logInText.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startActivity(new Intent(SignUpFragment.this, LogIn.class));
+                SignUpFragment.this.finish();
+            }
+        });
         nextButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -44,13 +79,30 @@ public class SignUpFragment extends AppCompatActivity {
                 PrevClick();
             }
         });
+        viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+            @Override
+            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+                SetViewUI(position);
+            }
 
+            @Override
+            public void onPageSelected(int position) {
+
+            }
+
+            @Override
+            public void onPageScrollStateChanged(int state) {
+
+            }
+        });
     }
+
     void setupViewPager(ViewPager viewPager){
         SignUpAdapter adapter = new SignUpAdapter(getSupportFragmentManager());
         adapter.addFragment(new SignUpTabFragment1());
         adapter.addFragment(new SignUpTabFragment2());
         adapter.addFragment(new SignUpTabFragment3());
+        this.signUpAdapter = adapter;
         viewPager.setAdapter(adapter);
     }
     void NextClick(){
@@ -58,13 +110,14 @@ public class SignUpFragment extends AppCompatActivity {
         switch (i){
             case 0:
                 SetViewPager(1);
-                prevButton.setVisibility(View.VISIBLE);
                 break;
             case 1:
                 SetViewPager(2);
-                nextButton.setText("Sign Up");
                 break;
             case 2:
+                SetFragment3();
+                EmptyCheckerFragment3();
+                CheckInput();
                 break;
         }
     }
@@ -75,12 +128,172 @@ public class SignUpFragment extends AppCompatActivity {
                 break;
             case 1:
                 SetViewPager(0);
-                prevButton.setVisibility(View.INVISIBLE);
                 break;
             case 2:
                 SetViewPager(1);
+                break;
+        }
+    }
+    void SetViewUI(int position){
+        switch (position){
+            case 0:
+                prevButton.setVisibility(View.INVISIBLE);
                 nextButton.setText("Next");
                 break;
+            case 1:
+                SetFragment1();
+                EmptyCheckerFragment1();
+                prevButton.setVisibility(View.VISIBLE);
+                nextButton.setText("Next");
+                break;
+            case 2:
+                SetFragment2();
+                EmptyCheckerFragment2();
+                prevButton.setVisibility(View.VISIBLE);
+                nextButton.setText("Sign Up");
+                break;
+        }
+    }
+    public void SetFragment1(){
+        firstName= signUpTabFragment1.firstName.getText().toString();
+        middleName= signUpTabFragment1.middleName.getText().toString();
+        lastName = signUpTabFragment1.lastName.getText().toString();
+        gender = signUpTabFragment1.getGender();
+
+    }
+    public void SetFragment2(){
+        barangay = signUpTabFragment2.barangay.getText().toString();
+        city = signUpTabFragment2.city.getText().toString();
+        genAdd = signUpTabFragment2.genAdd.getText().toString();
+        number = signUpTabFragment2.number.getText().toString();
+
+        birthDay = signUpTabFragment2.birthDay;
+        birthMonth = signUpTabFragment2.birthMonth;
+        birthYear = signUpTabFragment2.birthYear;
+
+    }
+    public void SetFragment3(){
+        email = signUpTabFragment3.email.getText().toString();
+        password = signUpTabFragment3.password.getText().toString();
+        isCheckAgree = signUpTabFragment3.CheckBoxValue();
+        Toast.makeText(this, String.valueOf(isCheckAgree), Toast.LENGTH_SHORT).show();
+    }
+    void EmptyCheckerFragment1(){
+        if(TextUtils.isEmpty(firstName)){
+            signUpTabFragment1.firstNameLayout.setError("Field is required");
+            Log.d("Mouse","empty");
+            firstNameEmpty=true;
+        }
+        else{
+            signUpTabFragment1.firstNameLayout.setError(null);
+            Log.d("Mouse",firstName);
+            firstNameEmpty=false;
+        }
+        if(TextUtils.isEmpty(middleName)) {
+            signUpTabFragment1.middleNameLayout.setError("Field is required");
+            middleNameEmpty=true;
+        }
+        else{
+            signUpTabFragment1.middleNameLayout.setError(null);
+            middleNameEmpty=false;
+        }
+        if(TextUtils.isEmpty(lastName)){
+            signUpTabFragment1.lastNameLayout.setError("Field is required");
+            lastNameEmpty=true;
+        }
+        else{
+            signUpTabFragment1.lastNameLayout.setError(null);
+            lastNameEmpty=false;
+        }
+        if(firstNameEmpty||middleNameEmpty||lastNameEmpty){
+            completeFragment1=false;
+        }
+        else completeFragment1 = true;
+    }
+    void EmptyCheckerFragment2(){
+        if(TextUtils.isEmpty(barangay)){
+            signUpTabFragment2.barangayLayout.setError("Field is required");
+            barangayEmpty=true;
+        }
+        else{
+            signUpTabFragment2.barangayLayout.setError(null);
+            barangayEmpty=false;
+        }
+        if(TextUtils.isEmpty(city)){
+            signUpTabFragment2.cityLayout.setError("Field is required");
+            cityEmpty=true;
+        }
+        else{
+            signUpTabFragment2.cityLayout.setError(null);
+            cityEmpty=false;
+        }
+        if(TextUtils.isEmpty(genAdd)){
+            signUpTabFragment2.genAddLayout.setError("Field is required");
+            genAddEmpty=true;
+        }
+        else{
+            signUpTabFragment2.genAddLayout.setError(null);
+            genAddEmpty=false;
+        }
+        if(TextUtils.isEmpty(number)) {
+            signUpTabFragment2.numberLayout.setError("Field is required");
+            numberEmpty=true;
+        }
+        else{
+            signUpTabFragment2.numberLayout.setError(null);
+            numberEmpty=false;
+        }
+        if(birthDay ==null) bDayEmpty = true;
+        else bDayEmpty = false;
+        if(birthMonth == null) bMonthEmpty = true;
+        else bMonthEmpty = false;
+        if(birthYear == null) bYearEmpty = true;
+        else bYearEmpty = false;
+
+        if(barangayEmpty||cityEmpty||genAddEmpty||numberEmpty||bDayEmpty||bMonthEmpty||bYearEmpty){
+            completeFragment2=false;
+        }
+        else completeFragment2=true;
+    }
+    void EmptyCheckerFragment3(){
+        if(TextUtils.isEmpty(email)){
+            signUpTabFragment3.emailLayout.setError("You need enter an email");
+            emailEmpty=true;
+        }
+        else {
+            signUpTabFragment3.emailLayout.setError(null);
+            emailEmpty=false;
+        }
+        if(TextUtils.isEmpty(password)) {
+            signUpTabFragment3.passwordLayout.setError("You need to enter a password");
+            passwordEmpty=true;
+        }
+        else {
+            signUpTabFragment3.passwordLayout.setError(null);
+            passwordEmpty=false;
+        }
+
+        if(!isCheckAgree) {
+            signUpTabFragment3.tnCLayout.setError("You need to accept the terms and conditions");
+        }
+        else{
+            signUpTabFragment3.tnCLayout.setError(null);
+        }
+        if(emailEmpty||passwordEmpty||!isCheckAgree){
+            completeFragment3=false;
+        }else completeFragment3=true;
+    }
+
+    void CheckInput(){
+        if(!completeFragment1||!completeFragment2||!completeFragment3){
+            String text = "Please input all the Required Information";
+            Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+            if(!completeFragment1) SetViewPager(0);
+            else if(!completeFragment2) SetViewPager(1);
+        }
+        else{
+            String text = "Completed";
+            Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
         }
     }
     void SetViewPager(int fragmentNumber){

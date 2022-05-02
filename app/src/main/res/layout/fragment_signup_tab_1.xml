@@ -6,7 +6,7 @@
 
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/textInputLayout"
+        android:id="@+id/firstNameLayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:hint="First Name"
@@ -18,21 +18,24 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.05"
-        app:layout_constraintWidth_percent=".9">
+        app:layout_constraintWidth_percent=".9"
+        app:errorEnabled="true">
 
         <EditText
             android:id="@+id/firstNameInput"
             android:fontFamily="@font/nunito_bold"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:background="@drawable/custom_input"
-            android:inputType="textEmailAddress"
+            android:layout_height="45dp"
+            android:background="@drawable/custom_input_transparent"
+            android:inputType="textCapSentences"
             android:paddingStart="15dp"
-            android:paddingEnd="15dp" />
+            android:paddingEnd="15dp"
+            android:textCursorDrawable="@null"
+            />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/textInputLayout2"
+        android:id="@+id/middleNameLayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:hint="Middle Name"
@@ -42,23 +45,25 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textInputLayout"
+        app:layout_constraintTop_toBottomOf="@+id/firstNameLayout"
         app:layout_constraintVertical_bias="0"
-        app:layout_constraintWidth_percent=".9">
+        app:layout_constraintWidth_percent=".9"
+        app:errorEnabled="true">
 
         <EditText
             android:id="@+id/middleNameInput"
             android:fontFamily="@font/nunito_bold"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:background="@drawable/custom_input"
-            android:inputType="textEmailAddress"
+            android:layout_height="45dp"
+            android:background="@drawable/custom_input_transparent"
+            android:inputType="textCapSentences"
             android:paddingStart="15dp"
-            android:paddingEnd="15dp" />
+            android:paddingEnd="15dp"
+            android:textCursorDrawable="@null"/>
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/textInputLayout3"
+        android:id="@+id/lastNameLayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:hintTextColor="@color/colorPrimaryDark"
@@ -68,19 +73,21 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textInputLayout2"
+        app:layout_constraintTop_toBottomOf="@+id/middleNameLayout"
         app:layout_constraintVertical_bias="0"
-        app:layout_constraintWidth_percent=".9">
+        app:layout_constraintWidth_percent=".9"
+        app:errorEnabled="true">
 
         <EditText
             android:id="@+id/lastNameInput"
             android:layout_width="match_parent"
             android:fontFamily="@font/nunito_bold"
-            android:layout_height="50dp"
-            android:background="@drawable/custom_input"
-            android:inputType="textEmailAddress"
+            android:layout_height="45dp"
+            android:background="@drawable/custom_input_transparent"
+            android:inputType="textCapSentences"
             android:paddingStart="15dp"
-            android:paddingEnd="15dp" />
+            android:paddingEnd="15dp"
+            android:textCursorDrawable="@null"/>
     </com.google.android.material.textfield.TextInputLayout>
 
     <LinearLayout
@@ -94,11 +101,10 @@
         app:layout_constraintVertical_bias="0"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textInputLayout3"
+        app:layout_constraintTop_toBottomOf="@+id/lastNameLayout"
         android:orientation="vertical">
 
         <TextView
-            android:layout_marginTop="10dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Gender"
