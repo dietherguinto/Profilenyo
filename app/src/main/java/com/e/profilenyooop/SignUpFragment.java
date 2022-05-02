@@ -1,5 +1,6 @@
 package com.e.profilenyooop;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentStatePagerAdapter;
@@ -12,15 +13,32 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
+import android.util.Patterns;
 import android.view.View;
 import android.widget.Adapter;
 import android.widget.Button;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
+import java.util.HashMap;
 import java.util.Set;
 
 public class SignUpFragment extends AppCompatActivity {
+
+    FirebaseAuth mAuth;
+    FirebaseUser user;
+    FirebaseDatabase firebaseDatabase;
+    DatabaseReference databaseReference;
+    DatabaseReference publicDatabaseReference;
 
     TextView infoTextView, logInText;
     public Button nextButton, prevButton;
@@ -30,6 +48,7 @@ public class SignUpFragment extends AppCompatActivity {
     public SignUpTabFragment2 signUpTabFragment2;
     public SignUpTabFragment3 signUpTabFragment3;
 
+    ProgressBar progressBar;
     String firstName, middleName, lastName, gender;
     String barangay, city, genAdd, number;
     String email, password;
@@ -51,11 +70,17 @@ public class SignUpFragment extends AppCompatActivity {
         setContentView(R.layout.activity_sign_up_fragment);
         getSupportActionBar().hide();
 
+        mAuth = FirebaseAuth.getInstance();
+        firebaseDatabase = FirebaseDatabase.getInstance();
+        databaseReference = firebaseDatabase.getReference("Users");
+        publicDatabaseReference= firebaseDatabase.getReference("Public");
+
         infoTextView = findViewById(R.id.infoTextView);
         logInText = findViewById(R.id.logInText);
         nextButton = findViewById(R.id.nextButton);
         viewPager = findViewById(R.id.viewPager);
         prevButton = findViewById(R.id.prevButton);
+        progressBar = findViewById(R.id.progressBar);
 
         signUpAdapter = new SignUpAdapter(getSupportFragmentManager());
         setupViewPager(viewPager);
@@ -115,12 +140,25 @@ public class SignUpFragment extends AppCompatActivity {
                 SetViewPager(2);
                 break;
             case 2:
-                SetFragment3();
-                EmptyCheckerFragment3();
-                CheckInput();
+                SignUpButton();
                 break;
         }
     }
+    void SignUpButton(){
+        if(isLoading) return;
+        isLoading = true;
+        SetFragment3();
+        EmptyCheckerFragment3();
+        if(CheckInput()){
+            CreateUser(new FinishCreateCallBack() {
+                @Override
+                public void OnCallBack() {
+                    CreateInformationPublic();
+                }
+            });
+        }
+    }
+
     void PrevClick(){
         int i = viewPager.getCurrentItem();
         switch (i){
@@ -181,12 +219,10 @@ public class SignUpFragment extends AppCompatActivity {
     void EmptyCheckerFragment1(){
         if(TextUtils.isEmpty(firstName)){
             signUpTabFragment1.firstNameLayout.setError("Field is required");
-            Log.d("Mouse","empty");
             firstNameEmpty=true;
         }
         else{
             signUpTabFragment1.firstNameLayout.setError(null);
-            Log.d("Mouse",firstName);
             firstNameEmpty=false;
         }
         if(TextUtils.isEmpty(middleName)) {
@@ -262,7 +298,14 @@ public class SignUpFragment extends AppCompatActivity {
         }
         else {
             signUpTabFragment3.emailLayout.setError(null);
-            emailEmpty=false;
+            if(Patterns.EMAIL_ADDRESS.matcher(email).matches()){
+                emailEmpty = false;
+            }
+            else{
+                emailEmpty = true;
+                signUpTabFragment3.emailLayout.setError("Please enter a valid email");
+            }
+
         }
         if(TextUtils.isEmpty(password)) {
             signUpTabFragment3.passwordLayout.setError("You need to enter a password");
@@ -284,19 +327,101 @@ public class SignUpFragment extends AppCompatActivity {
         }else completeFragment3=true;
     }
 
-    void CheckInput(){
+    boolean CheckInput(){
         if(!completeFragment1||!completeFragment2||!completeFragment3){
             String text = "Please input all the Required Information";
             Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
             if(!completeFragment1) SetViewPager(0);
             else if(!completeFragment2) SetViewPager(1);
+            return false;
         }
         else{
-            String text = "Completed";
-            Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+            return true;
         }
     }
     void SetViewPager(int fragmentNumber){
         viewPager.setCurrentItem(fragmentNumber);
+    }
+
+    void CreateUser(FinishCreateCallBack finishCreateCallBack){
+        progressBar.setVisibility(View.VISIBLE);
+
+        mAuth.createUserWithEmailAndPassword(email,password).addOnCompleteListener(new OnCompleteListener<AuthResult>() {
+            @Override
+            public void onComplete(@NonNull Task<AuthResult> task) {
+                if(task.isSuccessful()){
+                    user = mAuth.getCurrentUser();
+                    String userId = user.getUid();
+
+                    HashMap<String,String> hashMap = new HashMap<>();
+                    hashMap.put("userId",userId);
+                    hashMap.put("firstName",firstName);
+                    hashMap.put("middleName",middleName);
+                    hashMap.put("lastName",lastName);
+                    hashMap.put("gender",gender);
+                    hashMap.put("birthDay", birthDay.toString());
+                    hashMap.put("birthMonth", birthMonth.toString());
+                    hashMap.put("birthYear", birthYear.toString());
+                    hashMap.put("barangay",barangay);
+                    hashMap.put("city",city);
+                    hashMap.put("genAdd",genAdd);
+                    hashMap.put("number",number);
+                    hashMap.put("email",email);
+                    databaseReference.child(userId).setValue(hashMap).
+                            addOnCompleteListener(new OnCompleteListener<Void>() {
+                                @Override
+                                public void onComplete(@NonNull Task<Void> task) {
+                                    if(task.isSuccessful()){
+                                        finishCreateCallBack.OnCallBack();
+                                    }
+                                    else{
+                                        isLoading =false;
+                                        progressBar.setVisibility(View.INVISIBLE);
+                                        user.delete();
+                                        Toast.makeText(SignUpFragment.this,"Error Storing",Toast.LENGTH_SHORT).show();
+                                    }
+                                }
+                            });
+                }
+                else{
+                    Toast.makeText(SignUpFragment.this,"Error creating User",Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+    interface FinishCreateCallBack{
+        void OnCallBack();
+    }
+    void CreateInformationPublic(){
+        HashMap<String,String> publicHashMap = new HashMap<>();
+        String fullName = firstName + " " + middleName.charAt(0) + ". " + lastName;
+        publicHashMap.put("fullName",fullName);
+        publicHashMap.put("gender", gender);
+        publicHashMap.put("birthDay", birthDay.toString());
+        publicHashMap.put("birthMonth", birthMonth.toString());
+        publicHashMap.put("birthYear", birthYear.toString());
+        publicHashMap.put("number",number);
+        publicHashMap.put("barangay",barangay);
+        publicHashMap.put("city", city);
+        publicHashMap.put("genAdd",genAdd);
+
+        publicDatabaseReference.child(user.getUid()).setValue(publicHashMap).addOnCompleteListener(new OnCompleteListener<Void>() {
+            @Override
+            public void onComplete(@NonNull Task<Void> task) {
+                if(task.isSuccessful()){
+                    isLoading = false;
+                    progressBar.setVisibility(View.INVISIBLE);
+                    mAuth.signOut();
+                    Toast.makeText(SignUpFragment.this, "Created Successfully", Toast.LENGTH_SHORT).show();
+                    SignUpFragment.this.finish();
+                }
+                else{
+                    isLoading = false;
+                    progressBar.setVisibility(View.INVISIBLE);
+                    user.delete();
+                    Toast.makeText(SignUpFragment.this,"Something went wrong!",Toast.LENGTH_SHORT);
+                }
+            }
+        });
     }
 }

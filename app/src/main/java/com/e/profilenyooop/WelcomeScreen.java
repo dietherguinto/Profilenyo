@@ -30,6 +30,7 @@ public class WelcomeScreen extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 startActivity(new Intent(WelcomeScreen.this,LogIn.class));
+
             }
         });
         signUpButton.setOnClickListener(new View.OnClickListener() {
