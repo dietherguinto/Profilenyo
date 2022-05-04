@@ -156,7 +156,7 @@ public class SignUpFragment extends AppCompatActivity {
                     CreateInformationPublic();
                 }
             });
-        }
+        }else isLoading =false;
     }
 
     void PrevClick(){
@@ -384,6 +384,7 @@ public class SignUpFragment extends AppCompatActivity {
                             });
                 }
                 else{
+                    isLoading = false;
                     Toast.makeText(SignUpFragment.this,"Error creating User",Toast.LENGTH_SHORT).show();
                 }
             }

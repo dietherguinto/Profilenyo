@@ -33,7 +33,6 @@ public class ScannedProfile extends AppCompatActivity {
         Bundle b  = getIntent().getExtras();
         if(b!=null) {
             userId=b.getString("userId");
-            age = b.getString("age");
         }
         publicDatabaseReference = FirebaseDatabase.getInstance().getReference("Public");
         fullNameView = findViewById(R.id.tv_fullName);
@@ -48,7 +47,7 @@ public class ScannedProfile extends AppCompatActivity {
                 fullNameView.setText(fullName);
                 numberView.setText(number);
                 genderView.setText(gender);
-                ageView.setText(age);
+                //ageView.setText(age);
                 addressView.setText(address);
 
                 progressBar.setVisibility(View.INVISIBLE);
@@ -68,6 +67,7 @@ public class ScannedProfile extends AppCompatActivity {
                         number = String.valueOf(dataSnapshot.child("number").getValue());
                         gender = String.valueOf(dataSnapshot.child("gender").getValue());
                         address = String.valueOf(dataSnapshot.child("address").getValue());
+                        //age = String.valueOf(dataSnapshot.child("birthDate"))
 
 
                         finishLoading.OnCallBack();

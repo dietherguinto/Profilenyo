@@ -14,6 +14,7 @@ import android.widget.DigitalClock;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.TextClock;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -31,20 +32,27 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.zxing.Result;
 
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Locale;
 
 public class Scanner extends AppCompatActivity {
 
     FirebaseAuth mAuth;
     FirebaseUser user;
     DatabaseReference publicDatabaseReference;
+    DatabaseReference historyDatabaseReference;
 
     CodeScanner codeScanner;
     CodeScannerView codeScannerView;
 
+    String currentDate;
+
     TextView fullNameView, numberView;
     ProgressBar progressBar;
-    DigitalClock digitalClock;
+    TextClock textClock;
 
     LinearLayout parentLayout;
 
@@ -61,6 +69,9 @@ public class Scanner extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         user = mAuth.getCurrentUser();
         publicDatabaseReference = FirebaseDatabase.getInstance().getReference("Public");
+        currentDate = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
+        historyDatabaseReference = FirebaseDatabase.getInstance().getReference("History").child(user.getUid())
+                .child(currentDate);
 
         codeScannerView = findViewById(R.id.scannerView);
         codeScanner = new CodeScanner(this,codeScannerView);
@@ -70,8 +81,8 @@ public class Scanner extends AppCompatActivity {
         //fullNameView = findViewById(R.id.fullNameView);
         //numberView = findViewById(R.id.numberView);
         progressBar = findViewById(R.id.progressBar);
-        digitalClock = findViewById(R.id.digitalClock);
         parentLayout = findViewById(R.id.layoutParent);
+        textClock = findViewById(R.id.textClock);
 
         progressBar.setVisibility(View.GONE);
         isLoading=false;
@@ -98,46 +109,43 @@ public class Scanner extends AppCompatActivity {
         codeScanner.setDecodeCallback(new DecodeCallback() {
             @Override
             public void onDecoded(@NonNull Result result) {
-                /*if(lastScanned.equals(result.getText())) {
-                    Toast.makeText(Scanner.this,"Already Scanned!",Toast.LENGTH_LONG).show();
-                    Log.d("Click","decoding");
-                    return;
-                }*/
                 if(isLoading) return;
                 isLoading=true;
-                Log.d("Click","decoding");
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
                         FindUser(result.getText(), new FinishFindUser() {
                             @Override
                             public void OnCallBack(String fullName, String age) {
-                                Log.d("Click","Finish");
+                                String oras = (String) textClock.getText();
 
-                                View historyView = getLayoutInflater().inflate(R.layout.layout_row_history,null,false);
-                                TextView historyName = historyView.findViewById(R.id.tv_Name);
-                                TextView historyTime = historyView.findViewById(R.id.tv_Time);
-                                TextView historyAge = historyView.findViewById(R.id.tv_Age);
-                                Button historyViewBtn = historyView.findViewById(R.id.btn_View);
-
-                                historyName.setText(fullName);
-                                historyTime.setText(digitalClock.getText());
-                                historyAge.setText(age);
-                                historyViewBtn.setOnClickListener(new View.OnClickListener() {
+                                PutOnHistoryScanner(result.getText(), oras, fullName, new FinishHistoryScanner() {
                                     @Override
-                                    public void onClick(View view) {
-                                        OnViewProfile(result.getText(),age);
+                                    public void OnCallBack() {
+                                        View historyView = getLayoutInflater().inflate(R.layout.layout_row_history,
+                                                null,false);
+                                        TextView historyName = historyView.findViewById(R.id.tv_Name);
+                                        TextView historyTime = historyView.findViewById(R.id.tv_Time);
+                                        TextView historyAge = historyView.findViewById(R.id.tv_Age);
+                                        Button historyViewBtn = historyView.findViewById(R.id.btn_View);
+
+                                        historyName.setText(fullName);
+                                        historyTime.setText(oras);
+                                        historyAge.setText(age);
+                                        historyViewBtn.setOnClickListener(new View.OnClickListener() {
+                                            @Override
+                                            public void onClick(View view) {
+                                                OnViewProfile(result.getText(),age);
+                                            }
+                                        });
+                                        parentLayout.addView(historyView,1);
+                                        lastScanned = result.getText();
+                                        isLoadingPause(3000);
+                                        progressBar.setVisibility(View.GONE);
+                                        Toast.makeText(Scanner.this,"Scanned",Toast.LENGTH_SHORT).show();
                                     }
                                 });
 
-                                parentLayout.addView(historyView,1);
-                                lastScanned = result.getText();
-                                //Log.d("Click",bDay+" "+ bMonth+" "+bYear);
-                                //fullNameView.setText(result.getText());
-                                Log.d("Click","Finish");
-                                isLoadingPause(3000);
-                                progressBar.setVisibility(View.GONE);
-                                Toast.makeText(Scanner.this,"Scanned",Toast.LENGTH_SHORT).show();
                             }
                         });
 
@@ -208,9 +216,30 @@ public class Scanner extends AppCompatActivity {
         Log.d("Mouse",userId);
         Intent intent = new Intent(Scanner.this,ScannedProfile.class);
         Bundle b = new Bundle();
-        b.putString("age",age);
+        //b.putString("age",age);
         b.putString("userId",userId);
         intent.putExtras(b);
         startActivity(intent);
+    }
+    void PutOnHistoryScanner(String userId, String time, String fullName, FinishHistoryScanner finishHistoryScanner){
+        HashMap<String,String> historyHashMap = new HashMap<>();
+        historyHashMap.put("fullName", fullName);
+        historyHashMap.put("userId", userId);
+        historyHashMap.put("time", time);
+        historyDatabaseReference.child(time).setValue(historyHashMap).addOnCompleteListener(new OnCompleteListener<Void>() {
+            @Override
+            public void onComplete(@NonNull Task<Void> task) {
+                if(task.isSuccessful()){
+                    finishHistoryScanner.OnCallBack();
+                }
+                else{
+                    isLoadingPause(2000);
+                    Toast.makeText(Scanner.this, "Please Try Again", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+    interface FinishHistoryScanner{
+        public void OnCallBack();
     }
 }
