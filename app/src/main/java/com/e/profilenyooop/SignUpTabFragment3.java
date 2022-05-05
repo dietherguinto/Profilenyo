@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -16,6 +17,7 @@ public class SignUpTabFragment3 extends Fragment {
 
     EditText email,password;
     CheckBox agreeBox;
+    TextView tncText;
 
     TextInputLayout emailLayout, passwordLayout,tnCLayout;
 
@@ -31,6 +33,7 @@ public class SignUpTabFragment3 extends Fragment {
         emailLayout = view.findViewById(R.id.firstNameLayout);
         passwordLayout = view.findViewById(R.id.passwordLayout);
         tnCLayout = view.findViewById(R.id.tnCLayout);
+        tncText = view.findViewById(R.id.termsNCondition);
         return view;
     }
     public boolean CheckBoxValue(){

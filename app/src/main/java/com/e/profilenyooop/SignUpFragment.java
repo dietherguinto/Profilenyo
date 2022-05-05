@@ -214,6 +214,13 @@ public class SignUpFragment extends AppCompatActivity {
         email = signUpTabFragment3.email.getText().toString();
         password = signUpTabFragment3.password.getText().toString();
         isCheckAgree = signUpTabFragment3.CheckBoxValue();
+        signUpTabFragment3.tncText.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                //DITO BOI ETO UNG Intent
+                startActivity(new Intent(SignUpFragment.this,Tnc.class));
+            }
+        });
         Toast.makeText(this, String.valueOf(isCheckAgree), Toast.LENGTH_SHORT).show();
     }
     void EmptyCheckerFragment1(){
