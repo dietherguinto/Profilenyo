@@ -31,7 +31,7 @@ public class MainScreen extends AppCompatActivity {
     DatabaseReference databaseReference;
 
     TextView fullName,number,email,gender,birthDate;
-    Button editInfoBtn, signOutBtn,scanBtn, historyBtn;
+    Button editInfoBtn, signOutBtn,scanBtn, historyBtn, termsBtn;
     ProgressBar progressBar;
     ImageView QRImage;
 
@@ -85,6 +85,7 @@ public class MainScreen extends AppCompatActivity {
         signOutBtn = findViewById(R.id.signOutButton);
         scanBtn = findViewById(R.id.scanButton);
         historyBtn = findViewById(R.id.historyButton);
+        termsBtn = findViewById(R.id.tNc);
         mainScreen = this;
 
 
@@ -130,7 +131,12 @@ public class MainScreen extends AppCompatActivity {
                 startActivity(new Intent(MainScreen.this, ScannedHistory.class));
             }
         });
-
+        termsBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startActivity(new Intent(MainScreen.this, Tnc.class));
+            }
+        });
 
         /*if(user!=null && manager.getFirebaseAuth()!=null) {
             fullName.setText(manager.firstName);
@@ -157,4 +163,5 @@ public class MainScreen extends AppCompatActivity {
             e.printStackTrace();
         }
     }
+
 }
