@@ -85,7 +85,7 @@ public class MainScreen extends AppCompatActivity {
         signOutBtn = findViewById(R.id.signOutButton);
         scanBtn = findViewById(R.id.scanButton);
         historyBtn = findViewById(R.id.historyButton);
-        termsBtn = findViewById(R.id.tNc);
+        termsBtn = findViewById(R.id.tncButton);
         mainScreen = this;
 
 
@@ -134,7 +134,7 @@ public class MainScreen extends AppCompatActivity {
         termsBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                startActivity(new Intent(MainScreen.this, Tnc.class));
+                startActivity(new Intent(MainScreen.this, TermsNConditions.class));
             }
         });
 

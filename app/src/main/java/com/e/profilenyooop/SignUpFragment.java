@@ -40,7 +40,7 @@ public class SignUpFragment extends AppCompatActivity {
     DatabaseReference databaseReference;
     DatabaseReference publicDatabaseReference;
 
-    TextView infoTextView, logInText;
+    TextView infoTextView, logInText, tncTextView;
     public Button nextButton, prevButton;
     ViewPager viewPager;
     SignUpAdapter signUpAdapter;
@@ -118,6 +118,13 @@ public class SignUpFragment extends AppCompatActivity {
             @Override
             public void onPageScrollStateChanged(int state) {
 
+            }
+
+        });
+        signUpTabFragment3.tncText.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startActivity(new Intent(SignUpFragment.this, TermsNConditions.class));
             }
         });
     }
@@ -214,14 +221,7 @@ public class SignUpFragment extends AppCompatActivity {
         email = signUpTabFragment3.email.getText().toString();
         password = signUpTabFragment3.password.getText().toString();
         isCheckAgree = signUpTabFragment3.CheckBoxValue();
-        signUpTabFragment3.tncText.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                //DITO BOI ETO UNG Intent
-                startActivity(new Intent(SignUpFragment.this,Tnc.class));
-            }
-        });
-        Toast.makeText(this, String.valueOf(isCheckAgree), Toast.LENGTH_SHORT).show();
+        };
     }
     void EmptyCheckerFragment1(){
         if(TextUtils.isEmpty(firstName)){

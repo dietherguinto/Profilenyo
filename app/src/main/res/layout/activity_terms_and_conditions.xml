@@ -43,7 +43,7 @@
         android:layout_height="1dp"
         android:background="@color/colorPrimaryDark"/>
 
-    <androidx.core.widget.NestedScrollView
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -61,7 +61,7 @@
             android:text="@string/very_long_terms"
             />
 
-    </androidx.core.widget.NestedScrollView>
+    </ScrollView>
 
     </LinearLayout>
 
