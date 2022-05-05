@@ -1,5 +1,6 @@
 package com.e.profilenyooop;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -34,6 +35,12 @@ public class SignUpTabFragment3 extends Fragment {
         passwordLayout = view.findViewById(R.id.passwordLayout);
         tnCLayout = view.findViewById(R.id.tnCLayout);
         tncText = view.findViewById(R.id.termsNCondition);
+        tncText.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startActivity(new Intent(container.getContext(),TermsNConditions.class));
+            }
+        });
         return view;
     }
     public boolean CheckBoxValue(){

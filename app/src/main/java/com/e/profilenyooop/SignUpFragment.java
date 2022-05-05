@@ -121,12 +121,6 @@ public class SignUpFragment extends AppCompatActivity {
             }
 
         });
-        signUpTabFragment3.tncText.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                startActivity(new Intent(SignUpFragment.this, TermsNConditions.class));
-            }
-        });
     }
 
     void setupViewPager(ViewPager viewPager){
@@ -221,7 +215,7 @@ public class SignUpFragment extends AppCompatActivity {
         email = signUpTabFragment3.email.getText().toString();
         password = signUpTabFragment3.password.getText().toString();
         isCheckAgree = signUpTabFragment3.CheckBoxValue();
-        };
+
     }
     void EmptyCheckerFragment1(){
         if(TextUtils.isEmpty(firstName)){
