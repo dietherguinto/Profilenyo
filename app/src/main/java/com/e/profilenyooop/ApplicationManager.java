@@ -30,7 +30,7 @@ public class ApplicationManager {
     }
     //public boolean registered = false;
     public String firstName, middleName,lastName,gender;
-    public String number, email, address;
+    public String number, email, genAdd, barangay, city;
     public Integer birthDay, birthMonth,birthYear;
     private FirebaseAuth mAuth;
     private DatabaseReference databaseReference;
@@ -57,7 +57,9 @@ public class ApplicationManager {
                         gender = String.valueOf(dataSnapshot.child("gender").getValue());
                         email = String.valueOf(dataSnapshot.child("email").getValue());
                         number = String.valueOf(dataSnapshot.child("number").getValue());
-                        address=String.valueOf(dataSnapshot.child("address").getValue());
+                        genAdd=String.valueOf(dataSnapshot.child("genAdd").getValue());
+                        barangay = String.valueOf(dataSnapshot.child("barangay").getValue());
+                        city = String.valueOf(dataSnapshot.child("city").getValue());
                         String bDay =  String.valueOf(dataSnapshot.child("birthDay").getValue());
                         String bMonth = String.valueOf(dataSnapshot.child("birthMonth").getValue());
                         String bYear = String.valueOf(dataSnapshot.child("birthYear").getValue());
@@ -96,7 +98,9 @@ public class ApplicationManager {
         hashMap.put("birthYear", birthYear.toString());
         hashMap.put("number",number);
         hashMap.put("email",email);
-        hashMap.put("address",address);
+        hashMap.put("genAdd",genAdd);
+        hashMap.put("barangay",barangay);
+        hashMap.put("city",city);
         databaseReference.child(userId).setValue(hashMap).
                 addOnCompleteListener(new OnCompleteListener<Void>() {
                     @Override
@@ -125,15 +129,20 @@ public class ApplicationManager {
         middleName=middle;
         lastName=last;
     }
-    public void ContactInfoSetter(String num,String mail,String addr){
+    public void ContactInfoSetter(String num,String mail,String addr,String brgy, String cty){
         number=num;
         email=mail;
-        address=addr;
+        genAdd=addr;
+        barangay = brgy;
+        city = cty;
+    }
+    public String GetFullAddr(){
+        return genAdd +", "+ barangay +", "+ city;
     }
     public String GetBirthDate(){
         return numberTenthFormat(birthMonth)+"/"+numberTenthFormat(birthDay)+"/"+birthYear;
     }
-    public String numberTenthFormat(Integer integer){
+    String numberTenthFormat(Integer integer){
         if(integer<10) return "0"+integer;
         else return integer.toString();
     }
@@ -151,7 +160,9 @@ public class ApplicationManager {
         birthDay = null;
         birthMonth=null;
         birthYear=null;
-        address=null;
+        genAdd=null;
+        barangay = null;
+        city = null;
         email= null;
         number= null;
         mAuth = null;
@@ -167,7 +178,9 @@ public class ApplicationManager {
         publicHashMap.put("birthMonth", birthMonth.toString());
         publicHashMap.put("birthYear", birthYear.toString());
         publicHashMap.put("number",number);
-        publicHashMap.put("address",address);
+        publicHashMap.put("genAdd",genAdd);
+        publicHashMap.put("barangay",barangay);
+        publicHashMap.put("city",city);
         publicDatabaseReference.child(firebaseUser.getUid()).setValue(publicHashMap).addOnCompleteListener(new OnCompleteListener<Void>() {
             @Override
             public void onComplete(@NonNull Task<Void> task) {

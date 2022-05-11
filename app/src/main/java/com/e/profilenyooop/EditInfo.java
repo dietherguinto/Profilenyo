@@ -66,7 +66,7 @@ public class EditInfo extends AppCompatActivity {
             lastNameInput.setText(manager.lastName);
             emailInput.setText(manager.email);
             numberInput.setText(manager.number);
-            addressInput.setText(manager.address);
+            //addressInput.setText(manager.address); //TODAY
         }
 
         saveInfoBtn.setOnClickListener(new View.OnClickListener(){
@@ -91,8 +91,8 @@ public class EditInfo extends AppCompatActivity {
             //manager.FullNameSetter("tt","tt","tt");
             manager.FullNameSetter(firstNameInput.getText().toString(),
                     middleNameInput.getText().toString(), lastNameInput.getText().toString());
-            manager.ContactInfoSetter(numberInput.getText().toString(), emailInput.getText().toString(),
-                    addressInput.getText().toString());
+           /* manager.ContactInfoSetter(numberInput.getText().toString(), emailInput.getText().toString(),
+                    addressInput.getText().toString());*/ //TODAY
 
             manager.FirebaseSaveInformation(new ApplicationManager.SaveFinishCallBack() {
                 @Override

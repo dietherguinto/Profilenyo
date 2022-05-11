@@ -104,7 +104,7 @@ public class LogIn extends AppCompatActivity {
                 if(task.isSuccessful()){
                     progressBar.setVisibility(View.INVISIBLE);
                     isLoading=false;
-                    Intent intent = new Intent(LogIn.this,MainScreen.class);
+                    Intent intent = new Intent(LogIn.this,MainScreenLoading.class);
                     startActivity(intent);
                     WelcomeScreen.welcomeScreen.finish();
                     LogIn.this.finish();

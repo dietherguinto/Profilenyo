@@ -134,7 +134,7 @@ public class MainScreen extends AppCompatActivity {
         termsBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                startActivity(new Intent(MainScreen.this, TermsNConditions.class));
+                startActivity(new Intent(MainScreen.this, MainScreenTab.class));
             }
         });
 

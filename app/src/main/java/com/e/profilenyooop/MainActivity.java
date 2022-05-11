@@ -40,7 +40,7 @@ public class MainActivity extends AppCompatActivity {
         MainActivity.this.finish();
     }
     void LoadMainProfile(){
-        Intent intent = new Intent(MainActivity.this,MainScreen.class);
+        Intent intent = new Intent(MainActivity.this,MainScreenLoading.class);
         startActivity(intent);
         MainActivity.this.finish();
     }
