@@ -49,6 +49,12 @@ public class MainScreenLoading extends AppCompatActivity {
                     linearLayout_error.setVisibility(View.VISIBLE);
                 }
             }
+            @Override
+            public void OnError(){
+                linearLayout_load.setVisibility(View.GONE);
+                progressBar.setVisibility(View.GONE);
+                linearLayout_error.setVisibility(View.VISIBLE);
+            }
         });
     }
 }

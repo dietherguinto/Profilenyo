@@ -48,7 +48,7 @@ public class MainScreen extends AppCompatActivity {
         isLoading=true;
         ApplicationManager manager = ApplicationManager.getInstance();
         manager.SetNetworkInfo();
-        manager.UpdateInformation(MainScreen.this, new ApplicationManager.FirebaseRetrieveFinish() {
+        /*manager.UpdateInformation(MainScreen.this, new ApplicationManager.FirebaseRetrieveFinish() {
             @Override
             public void OnCallBack() {
                 manager.PrintInfo("Test Info");
@@ -69,7 +69,7 @@ public class MainScreen extends AppCompatActivity {
                     Toast.makeText(MainScreen.this, "Something went wrong!, Please Try Again", Toast.LENGTH_SHORT).show();
                 }
             }
-        });
+        });*/
 
         mAuth = FirebaseAuth.getInstance();
         user = mAuth.getCurrentUser();

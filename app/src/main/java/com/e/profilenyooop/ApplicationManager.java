@@ -72,16 +72,19 @@ public class ApplicationManager {
                     else{
                         Toast.makeText(context, "User doesn't exist!", Toast.LENGTH_SHORT).show();
                         Log.d("Test","Failed");
+                        finish.OnError();
                     }
                 }
                 else {
                     Toast.makeText(context,"Something went wrong!",Toast.LENGTH_SHORT).show();
+                    finish.OnError();
                 }
             }
         });
     }
     public interface FirebaseRetrieveFinish{
         void OnCallBack();
+        void OnError();
     }
 
     public void FirebaseSaveInformation(SaveFinishCallBack finish,SaveErrorCallBack error){
@@ -129,9 +132,8 @@ public class ApplicationManager {
         middleName=middle;
         lastName=last;
     }
-    public void ContactInfoSetter(String num,String mail,String addr,String brgy, String cty){
+    public void ContactInfoSetter(String num,String addr,String brgy, String cty){
         number=num;
-        email=mail;
         genAdd=addr;
         barangay = brgy;
         city = cty;

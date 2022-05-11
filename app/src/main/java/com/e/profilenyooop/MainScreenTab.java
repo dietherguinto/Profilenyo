@@ -4,6 +4,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
+import android.app.Activity;
 import android.graphics.pdf.PdfDocument;
 import android.os.Bundle;
 import android.util.Log;
@@ -20,6 +21,8 @@ public class MainScreenTab extends AppCompatActivity {
     TabLayout tabLayout;
     ViewPager viewPager;
 
+    public static Activity mainScreenTab;
+
     private int[] tabIcons = {
             R.drawable.ic_baseline_qr_code_scanner_24,
             R.drawable.ic_baseline_person_outline_24,
@@ -34,6 +37,7 @@ public class MainScreenTab extends AppCompatActivity {
 
         tabLayout = findViewById(R.id.tabLayout);
         viewPager = findViewById(R.id.viewPager);
+        mainScreenTab = this;
 
 
         MainScreenAdapter mainScreenAdapter = new MainScreenAdapter(getSupportFragmentManager(),

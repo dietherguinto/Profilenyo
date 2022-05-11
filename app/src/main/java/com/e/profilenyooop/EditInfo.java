@@ -15,6 +15,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
@@ -28,34 +29,48 @@ public class EditInfo extends AppCompatActivity {
 
     ApplicationManager manager;
 
-    EditText firstNameInput,lastNameInput,middleNameInput;
-    EditText numberInput,addressInput;
-    TextView emailInput;
+    EditText firstNameInput,lastNameInput,middleNameInput,
+            numberInput, barangayInput, cityInput, streetInput;
+
+    TextInputLayout firstNameLayout, middleNameLayout, lastNameLayout,
+            numberLayout, barangayLayout, cityLayout, streetLayout;
+
     Button saveInfoBtn;
     ProgressBar progressBar;
 
     ConstraintLayout constraint;
 
     boolean isLoading = false;
-    boolean firstBool = false,middleBool=false, lastBool =false;
-    boolean numberBool = false, addressBool = false;
+    boolean firstEmpty = false, middleEmpty = false, lastEmpty = false,
+            numberEmpty = false, barangayEmpty = false, cityEmpty = false, streetEmpty;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_edit_info);
+        getSupportActionBar().hide();
 
         mAuth = FirebaseAuth.getInstance();
         user = mAuth.getCurrentUser();
         databaseReference = FirebaseDatabase.getInstance().getReference("Users");
 
+        firstNameLayout = findViewById(R.id.firstNameLayout);
+        middleNameLayout = findViewById(R.id.middleNameLayout);
+        lastNameLayout = findViewById(R.id.lastNameLayout);
+        numberLayout = findViewById(R.id.numberLayout);
+        barangayLayout = findViewById(R.id.barangayLayout);
+        cityLayout = findViewById(R.id.cityLayout);
+        streetLayout = findViewById(R.id.streetLayout);
+
         firstNameInput = findViewById(R.id.firstNameInput);
         lastNameInput = findViewById(R.id.lastNameInput);
         middleNameInput = findViewById(R.id.middleNameInput);
         numberInput = findViewById(R.id.numberInput);
-        addressInput = findViewById(R.id.addressInput);
-        emailInput = findViewById(R.id.emailInput);
-        saveInfoBtn = (Button) findViewById(R.id.buttonSaveInfo);
+        barangayInput = findViewById(R.id.barangayInput);
+        cityInput = findViewById(R.id.cityInput);
+        streetInput = findViewById(R.id.streetInput);
+
+        saveInfoBtn = findViewById(R.id.buttonSaveInfo);
         constraint = findViewById(R.id.editInfoConstraint);
         progressBar= findViewById( R.id.progressBar);
         manager = ApplicationManager.getInstance();
@@ -64,11 +79,12 @@ public class EditInfo extends AppCompatActivity {
             firstNameInput.setText(manager.firstName);
             middleNameInput.setText(manager.middleName);
             lastNameInput.setText(manager.lastName);
-            emailInput.setText(manager.email);
             numberInput.setText(manager.number);
+            barangayInput.setText(manager.barangay);
+            cityInput.setText(manager.city);
+            streetInput.setText(manager.genAdd);
             //addressInput.setText(manager.address); //TODAY
         }
-
         saveInfoBtn.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View view){
@@ -87,20 +103,18 @@ public class EditInfo extends AppCompatActivity {
             ShowSnackBar(errorText);
         }
         else {
-            //Set the data to the Application Manager
-            //manager.FullNameSetter("tt","tt","tt");
             manager.FullNameSetter(firstNameInput.getText().toString(),
                     middleNameInput.getText().toString(), lastNameInput.getText().toString());
-           /* manager.ContactInfoSetter(numberInput.getText().toString(), emailInput.getText().toString(),
-                    addressInput.getText().toString());*/ //TODAY
+            manager.ContactInfoSetter(numberInput.getText().toString(),streetInput.getText().toString(),
+                    barangayInput.getText().toString(),cityInput.getText().toString());
 
             manager.FirebaseSaveInformation(new ApplicationManager.SaveFinishCallBack() {
                 @Override
                 public void OnCallBack() {
                     Toast.makeText(EditInfo.this,"Saved!",Toast.LENGTH_SHORT).show();
-                    Intent intent = new Intent(EditInfo.this,MainScreen.class);
-                    if (MainScreen.mainScreen != null) {
-                        MainScreen.mainScreen.finish();
+                    Intent intent = new Intent(EditInfo.this,MainScreenTab.class);
+                    if (MainScreenTab.mainScreenTab != null) {
+                        MainScreenTab.mainScreenTab.finish();
                     }
                     startActivity(intent);
                     EditInfo.this.finish();
@@ -118,37 +132,74 @@ public class EditInfo extends AppCompatActivity {
             });
         }
     }
-    void CheckNames(){
-        Log.d("Click","names");
-        if(!TextUtils.isEmpty(firstNameInput.getText())){
-            firstBool =true;
+    void CheckInput(){
+        if(TextUtils.isEmpty(firstNameInput.getText())){
+            firstEmpty =true;
+            firstNameLayout.setError("Field is required");
         }
-        else firstBool = false;
-        if(!TextUtils.isEmpty(middleNameInput.getText())) {
-            middleBool =true;
-        }else middleBool = false;
-        if(!TextUtils.isEmpty(lastNameInput.getText())) {
-            lastBool =true;
-        }else lastBool=false;
-    }
-    void CheckContacts(){
-        if(!TextUtils.isEmpty(numberInput.getText().toString())) numberBool =true;
-        else numberBool = false;
-        if(!TextUtils.isEmpty(addressInput.getText().toString())) addressBool =true;
-        else addressBool = false;
+        else{
+            firstNameLayout.setError(null);
+            firstEmpty =false;
+        }
+        if(TextUtils.isEmpty(middleNameInput.getText())){
+            middleEmpty =true;
+            middleNameLayout.setError("Field is required");
+        }
+        else{
+            middleNameLayout.setError(null);
+            middleEmpty =false;
+        }
+        if(TextUtils.isEmpty(lastNameInput.getText())){
+            lastEmpty =true;
+            lastNameLayout.setError("Field is required");
+        }
+        else{
+            lastNameLayout.setError(null);
+            lastEmpty =false;
+        }
+        if(TextUtils.isEmpty(numberInput.getText())){
+            numberEmpty =true;
+            numberLayout.setError("Field is required");
+        }
+        else{
+            numberLayout.setError(null);
+            numberEmpty =false;
+        }
+        if(TextUtils.isEmpty(barangayInput.getText())){
+            barangayEmpty =true;
+            barangayLayout.setError("Field is required");
+        }
+        else{
+            barangayLayout.setError(null);
+            barangayEmpty =false;
+        }
+        if(TextUtils.isEmpty(cityInput.getText())){
+            cityEmpty =true;
+            cityLayout.setError("Field is required");
+        }
+        else{
+            cityLayout.setError(null);
+            cityEmpty =false;
+        }
+        if(TextUtils.isEmpty(streetInput.getText())){
+            streetEmpty =true;
+            streetLayout.setError("Field is required");
+        }
+        else{
+            streetLayout.setError(null);
+            streetEmpty =false;
+        }
     }
     boolean CheckEmptyInformation(){
-        CheckNames();
-        CheckContacts();
-        //Log.d("Click", String.valueOf(firstBool)+String.valueOf(middleBool)+String.valueOf(lastBool));
-        if(!firstBool||!middleBool||!lastBool||!numberBool||!addressBool){
+        CheckInput();
+        if(firstEmpty||middleEmpty||lastEmpty||numberEmpty||
+            barangayEmpty||cityEmpty||streetEmpty){
             return false;
         }
         else {
             return true;
         }
 
-        //if false there are empty input, true there are no empty input
     }
     void ShowSnackBar(String text){
         Snackbar snackbar = Snackbar.make(constraint,text,Snackbar.LENGTH_LONG);

@@ -36,6 +36,7 @@ public class ScannedProfile extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_scanned_profile);
+        getSupportActionBar().hide();
 
         Bundle b  = getIntent().getExtras();
         if(b!=null) {
@@ -62,7 +63,9 @@ public class ScannedProfile extends AppCompatActivity {
                 String add = genAdd +", "+ barangay+", "+city;
                 addressView.setText(add);
 
+                layout_load.setVisibility(View.GONE);
                 progressBar.setVisibility(View.INVISIBLE);
+                layout_loaded.setVisibility(View.VISIBLE);
             }
         });
     }

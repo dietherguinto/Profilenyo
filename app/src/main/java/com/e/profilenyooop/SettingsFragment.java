@@ -40,9 +40,18 @@ public class SettingsFragment extends Fragment {
         signOutBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                ApplicationManager.getInstance().getFirebaseAuth().signOut();
+                ApplicationManager manager = ApplicationManager.getInstance();
+                manager.getFirebaseAuth().signOut();
+                manager.ClearInformation();
                 startActivity(new Intent(container.getContext(),WelcomeScreen.class));
                 getActivity().finish();
+            }
+        });
+        editBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startActivity(new Intent(container.getContext(),EditInfo.class));
+
             }
         });
 
