@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -16,15 +17,21 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
+import java.util.Calendar;
+
 public class ScannedProfile extends AppCompatActivity {
 
     DatabaseReference publicDatabaseReference;
+
+    LinearLayout layout_load, layout_loaded, layout_error;
 
     ProgressBar progressBar;
     TextView fullNameView, numberView, genderView,ageView, addressView;
 
     String userId;
-    String fullName, number, gender, age, address;
+    String fullName, number, gender, age,
+            genAdd, barangay, city;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -41,14 +48,19 @@ public class ScannedProfile extends AppCompatActivity {
         ageView = findViewById(R.id.tv_age);
         addressView = findViewById(R.id.tv_address);
         progressBar= findViewById(R.id.progressBar);
+        layout_loaded = findViewById(R.id.linearLayout_loaded);
+        layout_load = findViewById(R.id.linearLayout_load);
+        layout_error = findViewById(R.id.linearLayout_error);
+
         FindUser(userId, new FinishLoading() {
             @Override
             public void OnCallBack() {
                 fullNameView.setText(fullName);
                 numberView.setText(number);
                 genderView.setText(gender);
-                //ageView.setText(age);
-                addressView.setText(address);
+                ageView.setText(age);
+                String add = genAdd +", "+ barangay+", "+city;
+                addressView.setText(add);
 
                 progressBar.setVisibility(View.INVISIBLE);
             }
@@ -66,26 +78,47 @@ public class ScannedProfile extends AppCompatActivity {
                         fullName = String.valueOf(dataSnapshot.child("fullName").getValue());
                         number = String.valueOf(dataSnapshot.child("number").getValue());
                         gender = String.valueOf(dataSnapshot.child("gender").getValue());
-                        address = String.valueOf(dataSnapshot.child("address").getValue());
-                        //age = String.valueOf(dataSnapshot.child("birthDate"))
+                        genAdd = String.valueOf(dataSnapshot.child("genAdd").getValue());
+                        barangay = String.valueOf(dataSnapshot.child("barangay").getValue());
+                        city = String.valueOf(dataSnapshot.child("city").getValue());
 
+                        int bDay = Integer.parseInt((String) dataSnapshot.child("birthDay").getValue());
+                        int bMonth = Integer.parseInt((String) dataSnapshot.child("birthMonth").getValue());
+                        int bYear = Integer.parseInt((String) dataSnapshot.child("birthYear").getValue());
+
+                        age = getAge(bDay,bMonth,bYear);
 
                         finishLoading.OnCallBack();
                     }
                     else{
                         Log.d("Click","Doesn't exists");
                         Toast.makeText(ScannedProfile.this,"User doesn't exists",Toast.LENGTH_SHORT).show();
+                        layout_load.setVisibility(View.GONE);
                         progressBar.setVisibility(View.GONE);
+                        layout_error.setVisibility(View.VISIBLE);
                     }
                 }
                 else{
                     Toast.makeText(ScannedProfile.this,"Something went wrong!",Toast.LENGTH_SHORT).show();
-                    //isLoading = false;
+                    layout_load.setVisibility(View.GONE);
+                    progressBar.setVisibility(View.GONE);
+                    layout_error.setVisibility(View.VISIBLE);
                 }
             }
         });
     }
     interface FinishLoading{
         void OnCallBack();
+    }
+    String getAge(int bDay, int bMonth, int bYear){
+        Calendar givenCalendar = Calendar.getInstance();
+        Calendar today = Calendar.getInstance();
+
+        givenCalendar.set(bYear,bMonth,bDay);
+        int age = today.get(Calendar.YEAR) - givenCalendar.get(Calendar.YEAR);
+
+        if(today.get(Calendar.DAY_OF_YEAR)<givenCalendar.get(Calendar.DAY_OF_YEAR)) age--;
+
+        return age +" y/old";
     }
 }

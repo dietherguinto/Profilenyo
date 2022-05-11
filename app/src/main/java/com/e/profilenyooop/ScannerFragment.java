@@ -202,7 +202,6 @@ public class ScannerFragment extends Fragment {
         Calendar givenCalendar = Calendar.getInstance();
         Calendar today = Calendar.getInstance();
 
-        Log.d("Mouse", String.valueOf(today.get(Calendar.DATE)));
         givenCalendar.set(bYear,bMonth,bDay);
         int age = today.get(Calendar.YEAR) - givenCalendar.get(Calendar.YEAR);
 
