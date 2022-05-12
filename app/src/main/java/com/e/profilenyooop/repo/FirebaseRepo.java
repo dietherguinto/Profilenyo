@@ -17,6 +17,7 @@ import com.google.firebase.database.GenericTypeIndicator;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -44,7 +45,6 @@ public class FirebaseRepo {
                     ParentItem parentItem = new ParentItem();
                     parentItem.setDate(ds.getKey().toString());
 
-                    Log.d("Mouse", parentItem.getDate());
 
                     ArrayList<ChildItem>  childArray = new ArrayList<>();
                     for(DataSnapshot childDs: ds.getChildren()){
@@ -53,12 +53,13 @@ public class FirebaseRepo {
                         childItem.setChildTime(String.valueOf(childDs.child("time").getValue()));
                         childItem.setChildUserId(String.valueOf(childDs.child("userId").getValue()));
                         childArray.add(childItem);
-                        Log.d("Mouse",childItem.getChildName());
                     }
+                    Collections.sort(childArray);
 
                     parentItem.setChildItemList(childArray);
                     parentItemList.add(parentItem);
                 }
+                Collections.sort(parentItemList);
                 onRealtimeDbTaskComplete.OnSuccess(parentItemList);
             }
 

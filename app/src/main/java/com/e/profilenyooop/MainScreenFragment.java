@@ -1,13 +1,19 @@
 package com.e.profilenyooop;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.drawable.BitmapDrawable;
 import android.media.Image;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,10 +25,17 @@ import com.google.zxing.WriterException;
 import com.google.zxing.common.BitMatrix;
 import com.journeyapps.barcodescanner.BarcodeEncoder;
 
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
 public class MainScreenFragment extends Fragment {
 
     ImageView QRImage;
     TextView fullName, bDay, phoneNumber, email, address;
+    Button saveBtn;
+    boolean imageClicked = false;
     ApplicationManager manager = ApplicationManager.getInstance();
     @Nullable
     @Override
@@ -35,6 +48,7 @@ public class MainScreenFragment extends Fragment {
         phoneNumber = view.findViewById(R.id.main_phoneNumber);
         email = view.findViewById(R.id.main_email);
         address = view.findViewById(R.id.main_address);
+        saveBtn =view.findViewById(R.id.saveBtn);
 
         fullName.setText(manager.FullNameFormat());
         bDay.setText(manager.GetBirthDate());
@@ -42,6 +56,24 @@ public class MainScreenFragment extends Fragment {
         email.setText(manager.email);
         address.setText(manager.GetFullAddr());
         CreateQRImage(manager.getFirebaseAuth().getCurrentUser().getUid());
+
+        QRImage.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                ImageOnClick();
+            }
+        });
+        saveBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                try {
+                    DownloadImage();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                    Toast.makeText(getActivity(), "Something went wrong", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
 
         return view;
     }
@@ -55,5 +87,33 @@ public class MainScreenFragment extends Fragment {
         } catch (WriterException e) {
             e.printStackTrace();
         }
+    }
+    void ImageOnClick(){
+        if(!imageClicked){
+            imageClicked=true;
+            saveBtn.setVisibility(View.VISIBLE);
+        }
+        else{
+            imageClicked=false;
+            saveBtn.setVisibility(View.INVISIBLE);
+        }
+    }
+    void DownloadImage() throws IOException {
+        BitmapDrawable draw = (BitmapDrawable) QRImage.getDrawable();
+        Bitmap bitmap = draw.getBitmap();
+
+        FileOutputStream outputStream=null;
+        File sdCard = Environment.getExternalStorageDirectory();
+        File dir = new File(sdCard.getAbsolutePath()+"/Profilenyo");
+        dir.mkdirs();
+        String fileName = "QR_"+ manager.lastName+"_"+manager.firstName+".jpg";
+        File outFile = new File(dir, fileName);
+        outputStream = new FileOutputStream(outFile);
+        bitmap.compress(Bitmap.CompressFormat.JPEG,100, outputStream);
+        outputStream.flush();
+        outputStream.close();
+
+        Toast.makeText(getActivity(), "Saved!", Toast.LENGTH_SHORT).show();
+
     }
 }

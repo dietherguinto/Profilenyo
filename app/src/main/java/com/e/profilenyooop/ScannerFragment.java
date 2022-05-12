@@ -36,6 +36,7 @@ import com.google.zxing.Result;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.Locale;
 
@@ -199,13 +200,17 @@ public class ScannerFragment extends Fragment {
         },delay);
     }
     String getAge(int bDay, int bMonth, int bYear){
-        Calendar givenCalendar = Calendar.getInstance();
+        Calendar givenCalendar = new GregorianCalendar();
         Calendar today = Calendar.getInstance();
 
-        givenCalendar.set(bYear,bMonth,bDay);
+        givenCalendar.set(Calendar.DAY_OF_MONTH, bDay);
+        givenCalendar.set(Calendar.MONTH, bMonth -1);
+        givenCalendar.set(Calendar.YEAR, bYear);
         int age = today.get(Calendar.YEAR) - givenCalendar.get(Calendar.YEAR);
 
-        if(today.get(Calendar.DAY_OF_YEAR)<givenCalendar.get(Calendar.DAY_OF_YEAR)) age--;
+        if(today.get(Calendar.DAY_OF_YEAR)<givenCalendar.get(Calendar.DAY_OF_YEAR)){
+            age--;
+        }
 
         return age +" y/old";
     }

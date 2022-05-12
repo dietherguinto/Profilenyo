@@ -18,6 +18,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
 import java.util.Calendar;
+import java.util.GregorianCalendar;
 
 public class ScannedProfile extends AppCompatActivity {
 
@@ -114,10 +115,12 @@ public class ScannedProfile extends AppCompatActivity {
         void OnCallBack();
     }
     String getAge(int bDay, int bMonth, int bYear){
-        Calendar givenCalendar = Calendar.getInstance();
+        Calendar givenCalendar = new GregorianCalendar();
         Calendar today = Calendar.getInstance();
 
-        givenCalendar.set(bYear,bMonth,bDay);
+        givenCalendar.set(Calendar.DAY_OF_MONTH, bDay);
+        givenCalendar.set(Calendar.MONTH, bMonth -1);
+        givenCalendar.set(Calendar.YEAR, bYear);
         int age = today.get(Calendar.YEAR) - givenCalendar.get(Calendar.YEAR);
 
         if(today.get(Calendar.DAY_OF_YEAR)<givenCalendar.get(Calendar.DAY_OF_YEAR)) age--;

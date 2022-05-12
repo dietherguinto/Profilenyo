@@ -45,6 +45,7 @@ public class ScannedHistory extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_scanned_history);
+        getSupportActionBar().hide();
 
         parentRecyclerView = findViewById(R.id.mainRecycler);
 

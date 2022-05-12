@@ -6,15 +6,28 @@
     android:layout_height="match_parent"
     tools:context=".ScannedHistory">
 
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/mainRecycler"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
-        app:layout_constraintWidth_percent=".95"
-        android:layout_marginTop="10dp"
+        android:layout_height="0dp"
+        app:layout_constraintHeight_percent="1"
+        android:paddingVertical="60sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/textView2"
+        app:layout_constraintWidth_percent=".98" />
+
+    <TextView
+        android:id="@+id/textView2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/primary_bot_round_corners"
+        android:fontFamily="@font/nunito_bold"
+        android:gravity="center"
+        android:paddingVertical="25dp"
+        android:text="History"
+        android:textColor="@color/colorAccent"
+        android:textSize="45sp"
         app:layout_constraintTop_toTopOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>
