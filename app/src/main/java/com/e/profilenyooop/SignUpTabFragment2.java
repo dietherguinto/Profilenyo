@@ -26,7 +26,7 @@ public class SignUpTabFragment2 extends Fragment {
     EditText barangay, city, genAdd, number;
     Integer birthDay,birthMonth,birthYear;
 
-    TextInputLayout barangayLayout, cityLayout, genAddLayout, numberLayout;
+    TextInputLayout barangayLayout, cityLayout, genAddLayout, numberLayout, birthDateLayout;
 
     TextView mDisplayDate;
     DatePickerDialog.OnDateSetListener mDateSetListener;
@@ -44,6 +44,7 @@ public class SignUpTabFragment2 extends Fragment {
         cityLayout = view.findViewById(R.id.cityLayout);
         genAddLayout = view.findViewById(R.id.middleNameLayout);
         numberLayout = view.findViewById(R.id.lastNameLayout);
+        birthDateLayout = view.findViewById(R.id.birthDateLayout);
 
         mDisplayDate.setOnClickListener(new View.OnClickListener(){
             @Override

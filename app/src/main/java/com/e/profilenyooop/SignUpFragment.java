@@ -22,9 +22,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthEmailException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
@@ -286,7 +291,11 @@ public class SignUpFragment extends AppCompatActivity {
         else bMonthEmpty = false;
         if(birthYear == null) bYearEmpty = true;
         else bYearEmpty = false;
-
+        if(bDayEmpty||bMonthEmpty||bYearEmpty){
+            signUpTabFragment2.birthDateLayout.setError("Field is required");
+        }else{
+            signUpTabFragment2.birthDateLayout.setError(null);
+        }
         if(barangayEmpty||cityEmpty||genAddEmpty||numberEmpty||bDayEmpty||bMonthEmpty||bYearEmpty){
             completeFragment2=false;
         }
@@ -347,6 +356,9 @@ public class SignUpFragment extends AppCompatActivity {
     void CreateUser(FinishCreateCallBack finishCreateCallBack){
         progressBar.setVisibility(View.VISIBLE);
 
+        signUpTabFragment3.emailLayout.setError(null);
+        signUpTabFragment3.passwordLayout.setError(null);
+
         mAuth.createUserWithEmailAndPassword(email,password).addOnCompleteListener(new OnCompleteListener<AuthResult>() {
             @Override
             public void onComplete(@NonNull Task<AuthResult> task) {
@@ -384,9 +396,20 @@ public class SignUpFragment extends AppCompatActivity {
                                 }
                             });
                 }
-                else{
-                    isLoading = false;
-                    Toast.makeText(SignUpFragment.this,"Error creating User",Toast.LENGTH_SHORT).show();
+            }
+        }).addOnFailureListener(new OnFailureListener() {
+            @Override
+            public void onFailure(@NonNull Exception e) {
+                isLoading = false;
+                progressBar.setVisibility(View.INVISIBLE);
+                if(e instanceof FirebaseAuthWeakPasswordException){
+                    signUpTabFragment3.passwordLayout.setError("Weak Password");
+                }
+                else if(e instanceof FirebaseAuthUserCollisionException){
+                    signUpTabFragment3.emailLayout.setError("User already exist");
+                }
+                else if (e instanceof FirebaseNetworkException){
+                    Toast.makeText(SignUpFragment.this,"Network Error", Toast.LENGTH_SHORT).show();
                 }
             }
         });

@@ -27,16 +27,6 @@ public class ChildAdapter extends RecyclerView.Adapter<ChildAdapter.ChildViewHol
     ChildViewHolder rootHolder;
     int parentPosition;
 
-    public ChildAdapter(ChildBtnListener btnListener, int parentPosition){
-        this.btnListener = btnListener;
-        this.parentPosition = parentPosition;
-    }
-    public void setChildItemList(List<ChildItem> childItemList){
-        this.childItemList = childItemList;
-
-        this.childItemList.removeAll(Collections.singleton(null));
-    }
-
     @NonNull
     @Override
     public ChildViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -59,6 +49,16 @@ public class ChildAdapter extends RecyclerView.Adapter<ChildAdapter.ChildViewHol
         if(childItemList !=null){
             return childItemList.size();
         } else return 0;
+    }
+    public ChildAdapter(ChildBtnListener btnListener, int parentPosition){
+        this.btnListener = btnListener;
+        this.parentPosition = parentPosition;
+    }
+
+    public void setChildItemList(List<ChildItem> childItemList){
+        this.childItemList = childItemList;
+
+        this.childItemList.removeAll(Collections.singleton(null));
     }
 
     public class ChildViewHolder extends RecyclerView.ViewHolder implements  View.OnClickListener{

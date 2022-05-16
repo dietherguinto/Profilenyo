@@ -156,7 +156,6 @@ public class Scanner extends AppCompatActivity {
     }
 
     void FindUser(String find, FinishFindUser finishFindUser){
-        //String searchName = searchNameInput.getText().toString();
         publicDatabaseReference.child(find).get().addOnCompleteListener(new OnCompleteListener<DataSnapshot>() {
             @Override
             public void onComplete(@NonNull Task<DataSnapshot> task) {

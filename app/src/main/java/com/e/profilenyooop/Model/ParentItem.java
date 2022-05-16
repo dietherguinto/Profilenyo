@@ -12,6 +12,11 @@ public class ParentItem implements Comparable<ParentItem>{
 
     public ParentItem(){}
 
+    @Override
+    public int compareTo(ParentItem parentItem) {
+        return parentItem.getIntDate()-this.intDate;
+    }
+
     public ParentItem(String date, List<ChildItem> childItemList) {
         this.date = date;
         this.childItemList = childItemList;
@@ -48,8 +53,4 @@ public class ParentItem implements Comparable<ParentItem>{
         this.intDate = ComputeDate(date);
     }
 
-    @Override
-    public int compareTo(ParentItem parentItem) {
-        return parentItem.getIntDate()-this.intDate;
-    }
 }

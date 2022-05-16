@@ -19,26 +19,7 @@ import java.util.List;
 public class ParentAdapter extends RecyclerView.Adapter<ParentAdapter.ParentViewHolder>{
 
     private List<ParentItem> parentItemList;
-    private List<DataSnapshot> parentSnapShotList;
     ChildAdapter.ChildBtnListener btnListener;
-
-    public ParentAdapter(ChildAdapter.ChildBtnListener btnListener){
-        this.btnListener = btnListener;
-    }
-    public void setParentItemList(List<ParentItem> parentItemList){
-        this.parentItemList = parentItemList;
-    }
-
-    public List<ParentItem> getParentItemList() {
-        return parentItemList;
-    }
-
-    @NonNull
-    @Override
-    public ParentViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_parent_item, parent,false);
-        return new ParentViewHolder(view);
-    }
 
     @Override
     public void onBindViewHolder(@NonNull ParentViewHolder holder, int position) {
@@ -54,6 +35,13 @@ public class ParentAdapter extends RecyclerView.Adapter<ParentAdapter.ParentView
         childAdapter.notifyDataSetChanged();
     }
 
+    @NonNull
+    @Override
+    public ParentViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_parent_item, parent,false);
+        return new ParentViewHolder(view);
+    }
+
     @Override
     public int getItemCount() {
         if (parentItemList != null) {
@@ -61,6 +49,17 @@ public class ParentAdapter extends RecyclerView.Adapter<ParentAdapter.ParentView
         } else{
             return  0;
         }
+    }
+
+    public ParentAdapter(ChildAdapter.ChildBtnListener btnListener){
+        this.btnListener = btnListener;
+    }
+    public void setParentItemList(List<ParentItem> parentItemList){
+        this.parentItemList = parentItemList;
+    }
+
+    public List<ParentItem> getParentItemList() {
+        return parentItemList;
     }
 
     public class ParentViewHolder extends RecyclerView.ViewHolder{

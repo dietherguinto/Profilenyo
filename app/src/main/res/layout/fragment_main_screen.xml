@@ -45,7 +45,7 @@
                     android:background="@drawable/custom_textview_black_outline"
                     android:fontFamily="@font/nunito_bold"
                     android:paddingVertical="5dp"
-                    android:text="Juan Dela Cruz"
+                    android:text="Full Name"
                     android:textAlignment="center"
                     android:textColor="@color/colorPrimaryDark"
                     android:textSize="25dp" />
@@ -65,7 +65,7 @@
                         android:background="@drawable/custom_textview_black_outline"
                         android:fontFamily="@font/nunito_bold"
                         android:paddingVertical="8dp"
-                        android:text="09/16/2001"
+                        android:text="Birth Date"
                         android:textAlignment="center"
                         android:textColor="@color/colorPrimaryDark"
                         android:textSize="20dp" />
@@ -78,7 +78,7 @@
                         android:background="@drawable/custom_textview_black_outline"
                         android:fontFamily="@font/nunito_bold"
                         android:paddingVertical="8dp"
-                        android:text="09XX XXX XXXX"
+                        android:text="Phone Number"
                         android:textAlignment="center"
                         android:textColor="@color/colorPrimaryDark"
                         android:textSize="20dp" />
@@ -92,7 +92,7 @@
                     android:background="@drawable/custom_textview_black_outline"
                     android:fontFamily="@font/nunito_bold"
                     android:paddingVertical="10dp"
-                    android:text="email@example.com"
+                    android:text="Email"
                     android:textAlignment="center"
                     android:textColor="@color/colorPrimaryDark"
                     android:textSize="20dp" />
@@ -105,7 +105,7 @@
                     android:background="@drawable/custom_textview_black_outline"
                     android:fontFamily="@font/nunito_bold"
                     android:paddingVertical="10dp"
-                    android:text="123 Sample Street, Sample City"
+                    android:text="Full Address"
                     android:textAlignment="center"
                     android:textColor="@color/colorPrimaryDark"
                     android:textSize="20dp" />

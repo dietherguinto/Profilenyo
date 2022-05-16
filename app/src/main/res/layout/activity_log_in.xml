@@ -52,12 +52,14 @@
         app:layout_constraintVertical_bias="1.0">
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/emailLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="50dp"
             android:textColorHint="@color/colorPrimaryDark"
             app:hintTextColor="@color/colorPrimaryDark"
-            android:hint="Email">
+            android:hint="Email"
+            app:errorEnabled="true">
 
 
             <EditText
@@ -65,7 +67,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:fontFamily="@font/nunito_bold"
-                android:background="@drawable/custom_input"
+                android:background="@drawable/custom_input_transparent"
                 android:drawableStart="@drawable/custom_email_icon"
                 android:drawablePadding="15dp"
                 android:inputType="textEmailAddress"
@@ -81,7 +83,7 @@
             android:id="@+id/passwordLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
+            app:errorEnabled="true"
             android:textColorHint="@color/colorPrimaryDark"
             app:passwordToggleEnabled="true"
             app:passwordToggleTint="@color/colorPrimary"
@@ -92,7 +94,7 @@
                 android:id="@+id/passwordInput"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:background="@drawable/custom_input"
+                android:background="@drawable/custom_input_transparent"
                 android:drawableStart="@drawable/custom_lock_icon"
                 android:drawablePadding="15dp"
                 android:fontFamily="@font/nunito_bold"

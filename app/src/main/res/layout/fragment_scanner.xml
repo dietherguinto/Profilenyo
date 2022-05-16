@@ -37,7 +37,7 @@
             android:textAlignment="textEnd"
             android:textColor="@color/colorPrimaryDark"
             android:textSize="35dp"
-            android:text="10:20:32"
+            android:text="00:00:00"
             android:paddingEnd="35dp"
             android:fontFamily="@font/roboto_regular"
             android:format12Hour="kk:mm:ss"
